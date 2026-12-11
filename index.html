@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Me and Little T</title>
+<meta name="claude:search" content="A turn-based fantasy dungeon crawler played in the browser. You guide a bearded, bespectacled adventurer and his black-and-tan bulldog down eight procedurally generated floors, fighting monsters and collecting potions and gear, with permadeath. Pixel-art sprites on a dark stone dungeon grid, in the style of classic roguelikes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a torchlit adventure, warm and a little playful.
+   IDEA: an old tabletop dungeon board lit by one torch.
+   PICTURE: the live pixel dungeon itself, Cam and Thomas at its centre.
+   COLOUR and TYPE: plum-black stone, lilac mortar, ember coral accent; Pixelify Sans + Nunito Sans.
+   LAYOUT: board left, party sheet right; stacks to board, pad, party, log on phones. */
+:root{color-scheme:dark;--bg:#1d1726;--panel:#271f32;--line:#3b3150;--ink:#f1eaf8;--mute:#b4a8c8;--acc:#ff6b4a;--hp:#e2445c;--tom:#d19a5e;--xp:#8fb8ff;--gold:#ffd34d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:18px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font:700 clamp(26px,4vw,38px)/1.05 "Pixelify Sans",monospace;margin:0;color:var(--acc)}
+header p{margin:0;color:var(--mute);font-size:15px}
+.game{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 28px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}
+.stage{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#0a0810;}
+canvas#cv{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:18px;background:rgba(14,10,20,.86)}
+.ov[hidden]{display:none}
+.ov h2{font:700 clamp(26px,5vw,48px)/1.05 "Pixelify Sans",monospace;margin:0;color:var(--acc)}
+.ov p{margin:0;max-width:52ch;color:var(--ink);font-size:16px}
+.ov .duo{display:flex;gap:10px;align-items:flex-end}
+.ov .duo canvas{width:clamp(56px,11vw,104px);height:auto;image-rendering:pixelated}
+.boons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,640px)}
+.boons button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;font-size:15px}.boons button em{font-style:normal;font-weight:400;color:var(--mute);font-size:14px}
+.boons button:hover{border-color:#9ff7ff}
+@media(max-width:600px){.boons{grid-template-columns:minmax(0,1fr)}.ov{justify-content:flex-start;overflow:auto}.ov p{font-size:14px}}
+.ov small{color:var(--mute);font-size:14px}
+button{font:700 16px "Nunito Sans",sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--mute)}button:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.big{background:var(--acc);border-color:var(--acc);color:#1b0f12;font-size:18px;padding:10px 22px}
+.big:hover{border-color:#fff}
+.help{color:var(--mute);font-size:14px;margin:8px 2px 0}
+kbd{font:600 12px ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink)}
+.side{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center}
+.card canvas{width:56px;height:56px;image-rendering:pixelated;background:#15101c;border-radius:6px}
+.card.ko canvas{filter:grayscale(1) brightness(.6)}
+.nm{font:700 18px "Pixelify Sans",monospace;display:flex;justify-content:space-between}
+.nm span{font:600 13px "Nunito Sans",sans-serif;color:var(--mute)}
+.bar{position:relative;height:16px;background:#15101c;border-radius:4px;overflow:hidden;margin-top:4px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--hp);transition:width .2s}
+.bar.t i{background:var(--tom)}.bar.x{height:6px}.bar.x i{background:var(--xp)}
+.bar b{position:relative;font:700 12px/16px "Nunito Sans",sans-serif;padding-left:6px;white-space:nowrap}
+.st{font-size:13px;color:var(--mute);margin-top:4px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);padding:0 2px}
+.meta b{color:var(--ink)}.meta .g{color:var(--gold)}
+h3{font:700 16px "Pixelify Sans",monospace;margin:4px 2px 0;color:var(--mute)}
+.inv{display:grid;gap:6px}
+.inv button{display:flex;justify-content:space-between;text-align:left;font-weight:600;font-size:14px;min-height:40px}
+.inv button em{font-style:normal;color:var(--mute);font-size:13px}
+.empty{color:var(--mute);font-size:14px;margin:0 2px}
+.log{list-style:none;margin:10px 0 0;padding:10px 12px;background:var(--panel);border:2px solid var(--line);border-radius:10px;font-size:14px;min-height:150px;display:flex;flex-direction:column-reverse;gap:2px}
+.log li{opacity:.6}.log li:first-child{opacity:1}.log li:nth-child(2){opacity:.85}
+.log .bad{color:#ff8a9a}.log .good{color:#9ee6b0}.log .lvl{color:var(--xp)}.log .gold{color:var(--gold)}.log .dim{color:var(--mute)}
+.pad{display:none;grid-template-columns:repeat(3,56px) 1fr;gap:6px;margin-top:10px;align-items:stretch}
+.pad button{padding:0;font-size:20px;min-height:52px}
+.pad .stairs{grid-column:4;grid-row:1/4;font-size:15px}
+@media(pointer:coarse){.pad{display:grid}.kb{display:none}}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side .meta,.side h3,.side .inv,.side .empty{grid-column:1/-1}}
+@media(max-width:520px){.side{grid-template-columns:minmax(0,1fr)}.inv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+<header><h1>Me and Little T</h1><p>Cam and Thomas against eight floors of the dark. One life. Turn based.</p></header>
+<main class="game">
+ <section>
+  <div class="stage"><canvas id="cv" width="400" height="272" aria-label="Dungeon map"></canvas>
+   <div class="ov" id="ov"></div></div>
+  <div class="pad" id="pad">
+   <button data-d="-1,-1" aria-label="Up left">↖</button><button data-d="0,-1" aria-label="Up">↑</button><button data-d="1,-1" aria-label="Up right">↗</button>
+   <button data-d="-1,0" aria-label="Left">←</button><button data-d="0,0" aria-label="Wait">•</button><button data-d="1,0" aria-label="Right">→</button>
+   <button data-d="-1,1" aria-label="Down left">↙</button><button data-d="0,1" aria-label="Down">↓</button><button data-d="1,1" aria-label="Down right">↘</button>
+   <button class="stairs" id="stairsBtn">Take stairs</button>
+  </div>
+  <p class="help kb">Move or attack <kbd>WASD</kbd> or arrows, diagonals <kbd>Q</kbd><kbd>E</kbd><kbd>Z</kbd><kbd>C</kbd> or numpad. Wait <kbd>Space</kbd>. Stairs <kbd>Enter</kbd>. Items <kbd>1</kbd>–<kbd>4</kbd>. You can also click a direction on the map.</p>
+  <ul class="log" id="log" aria-live="polite"></ul>
+ </section>
+ <aside class="side">
+  <div class="card" id="camCard"><canvas id="pcam" width="16" height="16"></canvas><div><div class="nm">Cam <span id="clvl"></span></div><div class="bar"><i id="chp"></i><b id="chpt"></b></div><div class="bar x"><i id="cxp"></i></div><div class="st" id="cst"></div></div></div>
+  <div class="card" id="tomCard"><canvas id="ptom" width="16" height="16"></canvas><div><div class="nm">Thomas <span id="tage">Little T</span></div><div class="bar t"><i id="thp"></i><b id="thpt"></b></div><div class="st" id="tst"></div></div></div>
+  <div class="meta" id="meta"></div>
+  <h3>Pack</h3><div class="inv" id="inv"></div>
+ </aside>
+</main>
+<script>
+{
+const T=16,MW=60,MH=40,LAST=8;
+let VW=25,VH=17;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+const R=n=>Math.floor(Math.random()*n),rr=(a,b)=>a+R(b-a+1),pick=a=>a[R(a.length)];
+const cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function spr(rows,pal){const c=document.createElement('canvas');c.width=16;c.height=16;const g=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(pal[ch]){g.fillStyle=pal[ch];g.fillRect(x,y,1,1)}}));return c}
+const CAM=[".....kkkkkk.....","....kkkkkkkk....","...kkkkkkkkkk...","...kksssssskk...","...kkggggggkk...","...ksglgglgsk...","...ksssSSsssk...","...kbssssssbk...","....bbsrrsbb....","....bbbbbbbb....",".....bbbbbb.....","...ttttsstttt...","..sTttttttttTsw.","..s.eeeeeeee.sw.","....pppppppp..w.","....oo....oo...."];
+const TOM=["","","","...kk......kk...","..kkkkkkkkkkkk..","..kKkknkknkkKk..","..kkkekkkkekkk..",".kkknNNxxNNnkkk.",".kknNNNNNNNNnkk.",".kknNNppppNNnkk.","..kknnnnnnnnkk..","..kkkknNNnkkkk..",".kkkkknNNnkkkkk.",".kkkkkkkkkkkkkk.",".nnk.kk..kk.knn.",".nn..nn..nn..nn."];
+const GOB=["","",".....gggggg.....","ggg.gggggggg.ggg",".gggggeggeggggg.","...gggggggggg...","....ggwwwwgg....",".....gggggg.....","....bbbbbbbb....","...gbbbbbbbbg.k.","...gbbbbbbbbg.k.","....bbbbbbbb..k.","....nnnnnnnn..k.","....nn....nn....","....gg....gg...."];
+const WRA=["",".....pppppp.....","....pppppppp....","...ppPPPPPPpp...","...pPeePPeePp...","...pPPPPPPPPp...","...ppPPPPPPpp...","..pppppppppppp..",".pppppppppppppp.",".ppp.pppppp.ppp.","..p..pppppp..p..",".....pppppp.....","....pp.pp.pp....","....p..p..p....."];
+const SKEL=["",".....wwwwww.....","....wwwwwwww....","....wxxwwxxw....","....wxxwwxxw....","....wwwwwwww....",".....wxwxwx.....","......wwww......","...ww.wwww.ww...","..w..wwwwww..w..","..w...wwww...w..","......wwww......",".....ww..ww.....",".....w....w.....",".....w....w.....","....ww....ww...."];
+const CAMP={k:'#16151a',s:'#c98b5f',S:'#a86e48',g:'#0c0c10',l:'#a8dcff',b:'#2a221e',r:'#8a4636',t:'#3d6e9e',T:'#2b5178',e:'#7a5530',p:'#3b3947',o:'#5a3a22',w:'#dfe4ea'};
+const TOMP={k:'#1d1c22',K:'#3a3946',n:'#9c6a3c',N:'#c99560',e:'#f1e6cf',x:'#0a0a0a',p:'#e27d8f'};
+const CAM0=["","","","",".....kkkkkk.....","....kkkkkkkk....","....kssssssk....","....kggggggk....","....sglgglgs....","....ssssssss....",".....ssrrss.....","....tttttttt....","...sttttttttsw..","....eeeeeeee.w..","....pppppppp....","....oo....oo...."];
+const CAM1=["",...CAM.slice(1,7),"...kssssssssk...","....sssrrsss....",".....ssssss.....","......ssss......",...CAM.slice(11)];
+const TOM0=["","","","","","","","....kk....kk....","....kkkkkkkk....","....kekkkkek....","...kknNxxNnkk...","...kknNppNnkk...","....kknNNnkk....","...kkkkkkkkkk...","...nn.k..k.nn...","...nn......nn..."];
+const TOM1=["","","","",...TOM.slice(3,12),...TOM.slice(13)];
+const SP={
+ cam0:spr(CAM0,{...CAMP,w:'#a47a4a'}),cam1:spr(CAM1,CAMP),cam2:spr(CAM,CAMP),
+ tom0:spr(TOM0,TOMP),tom1:spr(TOM1,TOMP),tom2:spr(TOM,TOMP),
+ rat:spr(["","","","","","","..........gg....",".........gggg...","....ggggggggeg..","...gggggggggggn.","..ggggggggggg...",".g..gggggggg....","g....g..g..g...."],{g:'#8a7d72',e:'#ff4040',n:'#e3a1a8'}),
+ bat:spr(["","","","","b.....b..b.....b","bb....bbbb....bb","bbb..bebbeb..bbb","bbbbbbbbbbbbbbbb",".bbb.bbbbbb.bbb.","..b...bbbb...b..","......b..b......"],{b:'#6a4a8c',e:'#ffd23f'}),
+ slime:spr(["","","","","","","......llll......","....llllllll....","...lllwlllllll..","..llwwllllllll..","..llllelllelll..",".llllllllllllll.",".lllllmmmmlllll.","LLLLLLLLLLLLLLLL"],{l:'#58c4b8',w:'#c9fff6',e:'#1b2a33',m:'#2d6b66',L:'#3a8f86'}),
+ gob:spr(GOB,{g:'#7fae4a',e:'#ffef5a',w:'#f4f4e0',b:'#6b4a2f',n:'#4a3522',k:'#9a9aa6'}),
+ skel:spr(SKEL,{w:'#e8e2d4',x:'#2a1a33'}),
+ orc:spr(GOB,{g:'#5d7a52',e:'#ff5a3a',w:'#f4f4e0',b:'#7a2f2f',n:'#3a2a20',k:'#c0c6d0'}),
+ wraith:spr(WRA,{p:'#8f86c9',P:'#2a2340',e:'#7ff0ff'}),
+ troll:spr(GOB,{g:'#8f8a6a',e:'#ffb02e',w:'#fffbe0',b:'#4f5d3a',n:'#2e3622',k:'#6b4a2b'}),
+ boss:spr(WRA,{p:'#e0643a',P:'#2b1410',e:'#fff2a8'}),
+ lauren:spr([".....hHhhHh.....","....hHhhhhHh..*.","...hHffffffHh*o*","...hfeffffefH.*.","...Hffffffffh.|.","...hHffllffHh.|.","...hH.ffff.Hh.|.","..hHrrrrrrrrHhf.","..HrrRrrrrRrrr|.","...rrrrggrrrr.|.","...rrrrrrrrrr.|.","..rrrRrrrrRrrr|.","..rrrrrrrrrrrr|.",".rrrRrrrrrrRrrr|",".rrrrrrrrrrrrrr|","..RRRRRRRRRRRR.."],{h:'#4e3122',H:'#e3c27a',f:'#e0b08a',e:'#2a1a33',l:'#c0506a',r:'#5a3f9e',R:'#7d63c9',g:'#ffd34d','|':'#8a5a32','*':'#9ff7ff',o:'#ffffff'}),
+ potion:spr(["","","",".......cc.......",".......gg.......","......grrg......",".....grrrrg.....",".....rrwrrr.....",".....rrrrrr.....","......rrrr......"],{c:'#8a5a32',g:'#cfd8e6',r:'#e2445c',w:'#ffd0d8'}),
+ treat:spr(["","","","","","","..ww........ww..","...wwwwwwwwww...","..ww........ww.."],{w:'#f0dcb4'}),
+ scroll:spr(["","","","","....pppppppp....","...PppppppppP...","....pllllllp....","....pppppppp....","....pllllllp....","...PppppppppP...","....pppppppp...."],{p:'#e9dcc0',P:'#b49a6a',l:'#7d6bc9'}),
+ bomb:spr(["","","","",".........f......","........f.......","......kk........",".....oooo.......","....oyyooo......","....oooooo......",".....oooo......."],{f:'#ffd23f',k:'#4a3a2a',o:'#ff7a2f',y:'#ffd9a0'}),
+ gold:spr(["","","","","","","","","......yyyy......",".....yYYYYy.....",".....yYyyYy.....",".....yYYYYy.....","......yyyy......"],{y:'#b8860b',Y:'#ffd34d'}),
+ wpn:spr(["","","............ww..","...........www..","..........www...",".........www....","........www.....","...h...www......","....h.www.......",".....hww........","......hh........",".....g..h.......","....g..........."],{w:'#e3e8ee',h:'#c9a23a',g:'#6b4a2b'}),
+ arm:spr(["","","","....ssssssss....","....sbbbbbbs....","....sbbyybbs....","....sbyyyybs....","....sbbyybbs....",".....sbbbbs.....","......sbbs......",".......ss......."],{s:'#c0c6d0',b:'#4a6fa5',y:'#ffd34d'})
+};
+const MON=[
+ {n:'cave rat',s:'rat',hp:6,a:3,d:0,xp:2,min:1,max:3,v:'bites'},
+ {n:'gloom bat',s:'bat',hp:5,a:3,d:0,xp:2,min:1,max:4,v:'nips',erratic:1},
+ {n:'moss slime',s:'slime',hp:13,a:4,d:1,xp:4,min:2,max:5,v:'smothers',slow:1},
+ {n:'goblin cutter',s:'gob',hp:11,a:5,d:1,xp:5,min:2,max:6,v:'stabs'},
+ {n:'rattling skeleton',s:'skel',hp:16,a:6,d:2,xp:8,min:3,max:8,v:'slashes'},
+ {n:'orc brute',s:'orc',hp:24,a:8,d:2,xp:12,min:4,max:8,v:'cleaves'},
+ {n:'hollow wraith',s:'wraith',hp:20,a:9,d:3,xp:15,min:5,max:8,v:'chills'},
+ {n:'bog troll',s:'troll',hp:38,a:10,d:3,xp:22,min:6,max:8,v:'pounds'}];
+const BOSS={n:'the Ashen Warden',s:'boss',hp:110,a:13,d:4,xp:100,v:'scorches',boss:1};
+const WPN=[{n:'Worn shortsword',b:0},{n:'Steel longsword',b:2},{n:'Runed falchion',b:4},{n:'Emberbrand',b:7}];
+const ARM=[{n:'Travel leathers',b:0},{n:'Chain shirt',b:1},{n:'Scaled hauberk',b:3},{n:'Wardstone plate',b:5}];
+const ITEM={potion:{n:'Healing draught',d:'Heals Cam'},treat:{n:'Bacon treat',d:'Heals or wakes Thomas'},scroll:{n:'Blink scroll',d:'Teleports you both'},bomb:{n:'Ember flask',d:'Burns all foes in sight'}};
+const BOONS=[
+ {id:'vit',n:'Heart of oak',d:'Cam +8 max health, fully healed',f:()=>{const c=G.cam;c.mhp+=8;c.hp=c.mhp}},
+ {id:'atk',n:'Whetted edge',d:'Cam +2 attack',f:()=>{G.cam.ba+=2;equip()}},
+ {id:'def',n:'Stoneskin ward',d:'Cam +1 defence',f:()=>{G.cam.bd++;equip()}},
+ {id:'tom',n:'Loyal heart',d:'Thomas +6 max health and +1 attack, fully healed',f:()=>{const t=G.tom;t.mhp+=6;t.a++;t.ko=0;t.hp=t.mhp;placeTom()}},
+ {id:'jaw',n:'Iron jaw',d:'Thomas +2 attack',f:()=>{G.tom.a+=2}},
+ {id:'hide',n:'Thick hide',d:'Thomas +1 defence',f:()=>{G.tom.d++}},
+ {id:'pot',n:'Brewed in moonlight',d:'Two healing draughts',f:()=>{G.cam.inv.push('potion','potion')}},
+ {id:'bac',n:'Bacon blessing',d:'Two bacon treats',f:()=>{G.cam.inv.push('treat','treat')}},
+ {id:'fire',n:'Bottled embers',d:'Two ember flasks',f:()=>{G.cam.inv.push('bomb','bomb')}},
+ {id:'regen',n:'Second wind',d:'Cam heals twice as fast between fights',once:1,f:()=>{G.perk.regen=1}},
+ {id:'leech',n:'Thirsting blade',d:"Cam heals 1 with every hit he lands",once:1,f:()=>{G.perk.leech=1}},
+ {id:'luck',n:'Lucky charm',d:'Critical hits for both of you are three times as likely',once:1,f:()=>{G.perk.luck=1}},
+ {id:'pack',n:'Pack leader',d:'Thomas gets back up after 4 turns instead of 12',once:1,f:()=>{G.perk.pack=1}}];
+const ORDER=['potion','treat','scroll','bomb'];
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const idx=(x,y)=>y*MW+x,inb=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH;
+let G=null,fx=[],started=false;
+const floorAt=(x,y)=>inb(x,y)&&G.map[idx(x,y)]>0;
+const monAt=(x,y)=>G.mons.find(m=>m.x===x&&m.y===y);
+const tomAt=(x,y)=>!G.tom.ko&&G.tom.x===x&&G.tom.y===y;
+const blocked=(x,y)=>!floorAt(x,y)||!!monAt(x,y)||(G.cam.x===x&&G.cam.y===y)||tomAt(x,y);
+const need=l=>8+l*8;
+const age=()=>G.depth<=2?0:G.depth<=5?1:2;
+const AGE=[['young','pup'],['teen','young dog'],['grown','full-grown']];
+function say(m,c=''){G.log.push({m:cap(m),c});if(G.log.length>60)G.log.shift()}
+function equip(){const c=G.cam;c.a=c.ba+c.wpn.b;c.d=c.bd+c.arm.b}
+function newGame(){
+ G={depth:1,turn:0,gold:0,kills:0,log:[],over:false,
+  cam:{name:'Cam',x:0,y:0,hp:30,mhp:30,ba:4,bd:1,lvl:1,xp:0,wpn:WPN[0],arm:ARM[0],inv:['potion']},
+  tom:{name:'Thomas',x:-1,y:-1,hp:20,mhp:20,a:3,d:0,ko:0},perk:{}};
+ equip();buildFloor();say('Cam steps into the dark below Emberfall Keep. Thomas snorts and trots beside him.','good');ui();
+}
+function placeTom(){const t=G.tom;t.x=-1;t.y=-1;if(t.ko)return;const s=spotNear(G.cam.x,G.cam.y);if(s){t.x=s.x;t.y=s.y}}
+function spotNear(x,y){for(let r=1;r<9;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const nx=x+dx,ny=y+dy;if(!blocked(nx,ny))return{x:nx,y:ny}}return null}
+function freeIn(rm){for(let i=0;i<40;i++){const x=rr(rm.x,rm.x+rm.w-1),y=rr(rm.y,rm.y+rm.h-1);if(!blocked(x,y)&&G.map[idx(x,y)]===1&&!G.items.some(it=>it.x===x&&it.y===y))return{x,y}}return null}
+function randItem(x,y){const k=pick(['potion','potion','potion','treat','treat','scroll','bomb','gold','gold','gear','gear']);
+ if(k==='gold')return{x,y,k,v:rr(3,8)*G.depth};
+ if(k==='gear'){const tier=Math.min(3,Math.max(1,Math.floor((G.depth+R(3))/3)));return R(2)?{x,y,k:'wpn',g:WPN[tier]}:{x,y,k:'arm',g:ARM[tier]}}
+ return{x,y,k}}
+function buildFloor(){
+ const m=new Uint8Array(MW*MH),rooms=[];
+ for(let i=0;i<400&&rooms.length<13;i++){const w=rr(5,11),h=rr(4,8),x=rr(1,MW-w-2),y=rr(1,MH-h-2);
+  if(rooms.some(r=>x<r.x+r.w+1&&x+w+1>r.x&&y<r.y+r.h+1&&y+h+1>r.y))continue;
+  rooms.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)});for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)m[idx(xx,yy)]=1}
+ const c=(x,y)=>{m[idx(x,y)]=1};
+ const tunnel=(a,b)=>{let x=a.cx,y=a.cy;const hf=R(2);
+  if(hf){while(x!==b.cx){c(x,y);x+=Math.sign(b.cx-x)}while(y!==b.cy){c(x,y);y+=Math.sign(b.cy-y)}}
+  else{while(y!==b.cy){c(x,y);y+=Math.sign(b.cy-y)}while(x!==b.cx){c(x,y);x+=Math.sign(b.cx-x)}}c(x,y)};
+ for(let i=1;i<rooms.length;i++)tunnel(rooms[i-1],rooms[i]);
+ for(let i=0;i<3;i++)tunnel(pick(rooms),pick(rooms));
+ Object.assign(G,{map:m,seen:new Uint8Array(MW*MH),vis:new Uint8Array(MW*MH),mons:[],items:[],rooms});
+ const r0=rooms[0],rl=rooms[rooms.length-1],t=G.tom;
+ G.cam.x=r0.cx;G.cam.y=r0.cy;t.x=-1;t.y=-1;
+ placeTom()
+ if(G.depth<LAST)m[idx(rl.cx,rl.cy)]=2;
+ else G.mons.push({...BOSS,x:rl.cx,y:rl.cy,mhp:BOSS.hp,aw:false});
+ const pool=MON.filter(e=>G.depth>=e.min&&G.depth<=e.max),far=rooms.slice(1);
+ for(let i=0;i<3+G.depth*2;i++){const e=pick(pool),p=freeIn(pick(far));if(!p)continue;
+  const sc=1+(G.depth-e.min)*.1,hp=Math.round(e.hp*sc);G.mons.push({...e,name:'the '+e.n,x:p.x,y:p.y,hp,mhp:hp,a:e.a+Math.floor((G.depth-e.min)/2),aw:false})}
+ G.mons.forEach(e=>{if(e.boss)e.name=BOSS.n});
+ for(let i=0,n=rr(5,7);i<n;i++){const p=freeIn(pick(rooms));if(p)G.items.push(randItem(p.x,p.y))}
+ fov();distMap();
+}
+function los(x0,y0,x1,y1){let dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,e=dx+dy,x=x0,y=y0;
+ for(;;){if(x===x1&&y===y1)return true;if(!(x===x0&&y===y0)&&G.map[idx(x,y)]===0)return false;const e2=2*e;if(e2>=dy){e+=dy;x+=sx}if(e2<=dx){e+=dx;y+=sy}}}
+function fov(){const v=G.vis,{x:px,y:py}=G.cam,r=8;v.fill(0);
+ for(let y=py-r;y<=py+r;y++)for(let x=px-r;x<=px+r;x++){if(!inb(x,y))continue;const dx=x-px,dy=y-py;if(dx*dx+dy*dy>r*r+r)continue;if(los(px,py,x,y)){v[idx(x,y)]=1;G.seen[idx(x,y)]=1}}}
+function distMap(){const d=new Int16Array(MW*MH).fill(9999),s=idx(G.cam.x,G.cam.y),q=[s];d[s]=0;
+ for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i/MW)|0;for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!floorAt(nx,ny))continue;const j=idx(nx,ny);if(d[j]>d[i]+1){d[j]=d[i]+1;q.push(j)}}}G.dist=d}
+function stepDist(e){let best=null,bd=G.dist[idx(e.x,e.y)];for(const[dx,dy]of DIRS){const nx=e.x+dx,ny=e.y+dy;if(blocked(nx,ny))continue;const v=G.dist[idx(nx,ny)];if(v<bd){bd=v;best=[nx,ny]}}if(best){e.x=best[0];e.y=best[1];return true}return false}
+function stepTo(e,t){const sc=(x,y)=>Math.max(Math.abs(x-t.x),Math.abs(y-t.y))*10+Math.abs(x-t.x)+Math.abs(y-t.y);let best=null,bd=sc(e.x,e.y);
+ for(const[dx,dy]of DIRS){const nx=e.x+dx,ny=e.y+dy;if(blocked(nx,ny))continue;const v=sc(nx,ny);if(v<bd){bd=v;best=[nx,ny]}}if(best){e.x=best[0];e.y=best[1];return true}return false}
+function pop(e,s,c){fx.push({x:e.x,y:e.y,s,c,t:performance.now()})}
+function hit(a,b){
+ if(Math.random()<.1){say(`${a.name} misses ${b.name}.`,'dim');pop(b,'miss','#b4a8c8');return}
+ let dmg=Math.max(1,a.a+rr(-1,1)-b.d);const crit=Math.random()<(G.perk.luck&&(a===G.cam||a===G.tom)?.24:.08);if(crit)dmg*=2;
+ b.hp-=dmg;pop(b,String(dmg),crit?'#ffd34d':(b===G.cam||b===G.tom)?'#ff6b7f':'#ffffff');
+ const v=a===G.cam?pick(['strikes','slashes','cuts']):a===G.tom?pick(['bites','chomps','headbutts','barrels into']):a.v;
+ say(`${a.name} ${v} ${b.name} for ${dmg}${crit?', a critical hit':''}.`,(b===G.cam||b===G.tom)?'bad':'');
+ if(a===G.cam&&G.perk.leech&&a.hp<a.mhp)a.hp++;
+ if(b.hp<=0)kill(a,b)}
+function kill(a,b){
+ if(b===G.cam){b.hp=0;end(false,a.name)}
+ else if(b===G.tom){b.hp=0;b.ko=G.perk.pack?4:12;say('Thomas is knocked out! He limps off to recover for a few turns.','bad')}
+ else{G.mons=G.mons.filter(m=>m!==b);G.kills++;say(`${b.name} is defeated. +${b.xp} XP${a===G.tom?' (good boy, Thomas)':''}`,'good');gainXp(b.xp);
+  if(b.boss){end(true);return}if(R(100)<20)G.items.push(randItem(b.x,b.y))}}
+function gainXp(n){const c=G.cam,t=G.tom;c.xp+=n;
+ while(c.xp>=need(c.lvl)){c.xp-=need(c.lvl);c.lvl++;c.mhp+=6;c.hp=c.mhp;c.ba++;if(c.lvl%2)c.bd++;t.mhp+=4;t.a++;if(c.lvl%3===0)t.d++;if(!t.ko)t.hp=t.mhp;equip();say(`Level up! Cam reaches level ${c.lvl}, and Thomas grows bolder too.`,'lvl')}}
+function monAct(m){
+ if(m.slow&&G.turn%2)return;
+ if(G.vis[idx(m.x,m.y)])m.aw=true;if(!m.aw)return;
+ const tg=[G.cam];if(!G.tom.ko)tg.push(G.tom);
+ const adj=tg.filter(t=>cheb(m,t)===1);if(adj.length){hit(m,pick(adj));return}
+ if(m.erratic&&Math.random()<.4){const[dx,dy]=pick(DIRS);if(!blocked(m.x+dx,m.y+dy)){m.x+=dx;m.y+=dy}return}
+ if(!G.tom.ko&&cheb(m,G.tom)<cheb(m,G.cam)&&cheb(m,G.tom)<4)stepTo(m,G.tom);else if(!stepDist(m))stepTo(m,G.cam)}
+function tomAct(){const t=G.tom,c=G.cam;
+ if(t.ko){t.ko--;if(t.ko<=0){const s=spotNear(c.x,c.y);if(s){t.x=s.x;t.y=s.y;t.hp=Math.ceil(t.mhp/2);say('Thomas shakes it off and is back at your side!','good')}else t.ko=1}return}
+ const adj=G.mons.filter(m=>cheb(m,t)===1).sort((a,b)=>a.hp-b.hp);if(adj.length){hit(t,adj[0]);return}
+ const foes=G.mons.filter(m=>G.vis[idx(m.x,m.y)]&&cheb(m,t)<=6&&cheb(m,c)<=7).sort((a,b)=>cheb(a,t)-cheb(b,t));
+ if(foes.length&&t.hp>t.mhp*.25){stepTo(t,foes[0]);return}
+ if(cheb(t,c)>1){if(!stepDist(t))stepTo(t,c)}
+ else if(Math.random()<.03)say(pick(['Thomas snorts happily.','Thomas sniffs a suspicious crack in the wall.',"Thomas leans against Cam's leg.",'Thomas sneezes. It echoes for a while.']),'dim')}
+function endTurn(){if(G.over)return;G.turn++;const c=G.cam,t=G.tom;
+ if(G.turn%(G.perk.regen?3:7)===0&&c.hp<c.mhp)c.hp++;if(!t.ko&&G.turn%5===0&&t.hp<t.mhp)t.hp++;
+ distMap();tomAct();for(const m of[...G.mons]){if(G.over)break;if(G.mons.includes(m))monAct(m)}
+ fov();ui()}
+function pickup(){const c=G.cam;
+ for(const it of G.items.filter(i=>i.x===c.x&&i.y===c.y)){
+  if(it.k==='gold'){G.gold+=it.v;say(`Picked up ${it.v} gold.`,'gold')}
+  else if(it.k==='wpn'||it.k==='arm'){const cur=it.k==='wpn'?c.wpn:c.arm;
+   if(it.g.b>cur.b){c[it.k]=it.g;equip();say(`Equipped ${it.g.n} (+${it.g.b} ${it.k==='wpn'?'attack':'defence'}).`,'good')}
+   else say(`Found ${it.g.n}, but yours is just as good. You leave it.`,'dim')}
+  else{if(c.inv.length>=12){say('Your pack is full.','dim');continue}c.inv.push(it.k);say(`Picked up a ${ITEM[it.k].n.toLowerCase()}.`)}
+  G.items=G.items.filter(x=>x!==it)}
+ if(G.map[idx(c.x,c.y)]===2)say('Stairs lead down. Press Enter or tap Take stairs.','dim')}
+function act(dx,dy){if(!G||G.over||!started||G.offer)return;if(!dx&&!dy){endTurn();return}
+ const c=G.cam,nx=c.x+dx,ny=c.y+dy,m=monAt(nx,ny);
+ if(m)hit(c,m);
+ else if(tomAt(nx,ny)){G.tom.x=c.x;G.tom.y=c.y;c.x=nx;c.y=ny}
+ else if(floorAt(nx,ny)){c.x=nx;c.y=ny;pickup()}
+ else return;
+ endTurn()}
+function use(k){if(!G||G.over||!started||G.offer)return;const c=G.cam,t=G.tom,i=c.inv.indexOf(k);if(i<0)return;
+ if(k==='potion'){if(c.hp>=c.mhp){say('Cam is already at full health.','dim');ui();return}const h=12+G.depth*3;c.hp=Math.min(c.mhp,c.hp+h);say(`Cam drinks a healing draught (+${h}).`,'good')}
+ if(k==='treat'){if(t.ko){const s=spotNear(c.x,c.y);if(!s)return;t.ko=0;t.x=s.x;t.y=s.y;t.hp=t.mhp;say('Thomas smells bacon and bolts back, fully restored!','good')}
+  else{if(t.hp>=t.mhp){say('Thomas is already full of energy. Save it for later.','dim');ui();return}t.hp=t.mhp;say('Thomas devours the bacon treat and is fully healed.','good')}}
+ if(k==='scroll'){let p=null;for(let n=0;n<300&&!p;n++){const x=R(MW),y=R(MH);if(!blocked(x,y)&&Math.max(Math.abs(x-c.x),Math.abs(y-c.y))>8)p={x,y}}
+  if(!p)return;c.x=p.x;c.y=p.y;if(!t.ko){t.x=-1;const s=spotNear(c.x,c.y);if(s){t.x=s.x;t.y=s.y}}say('The scroll flares and you both blink across the floor.','lvl')}
+ if(k==='bomb'){const fs=G.mons.filter(m=>G.vis[idx(m.x,m.y)]);if(!fs.length){say('No foes in sight to burn.','dim');ui();return}
+  const d=10+G.depth*3;say(`The ember flask bursts! Every foe in sight takes ${d}.`,'good');for(const m of fs){m.hp-=d;pop(m,String(d),'#ff9a3a');if(m.hp<=0)kill(c,m)}}
+ c.inv.splice(i,1);endTurn()}
+function descend(){if(!G||G.over||!started||G.offer)return;const c=G.cam,t=G.tom;
+ if(G.map[idx(c.x,c.y)]!==2){say('There are no stairs here.','dim');ui();return}
+ G.depth++;if(t.ko){t.ko=0;t.hp=Math.ceil(t.mhp/2);say('Thomas limps after you down the stairs.','dim')}
+ const was=age();buildFloor();if(age()!==was){const c=G.cam;c.mhp+=4;c.hp=c.mhp;t.mhp+=4;t.hp=t.mhp;say(age()===1?'Seasons pass in the deep. Cam shoots up into a lanky teenager and Little T loses his puppy wobble. (+4 max health each)':'Cam is a man now, beard and all, and Thomas is a broad-chested bulldog in his prime. (+4 max health each)','lvl')}
+ say(G.depth===LAST?'Floor 8. The air is hot and smells of ash. The Ashen Warden waits somewhere ahead.':`You descend to floor ${G.depth}.`,G.depth===LAST?'bad':'lvl');ui();showBoons()}
+function showBoons(){const taken=G.perk,pool=BOONS.filter(b=>!(b.once&&taken[b.id]));
+ const opts=[];while(opts.length<3){const b=pick(pool);if(!opts.includes(b))opts.push(b)}G.offer=opts;
+ const o=$('ov');o.hidden=false;
+ o.innerHTML=`<div class="duo"><canvas width="16" height="16"></canvas></div><h2>Lauren the Enchantress</h2><p></p><div class="boons">${opts.map((b,i)=>`<button data-i="${i}"><b>${i+1}. ${b.n}</b><em>${b.d}</em></button>`).join('')}</div><small>Choose one gift. Press 1, 2 or 3, or click.</small>`;
+ o.querySelector('canvas').getContext('2d').drawImage(SP.lauren,0,0);
+ o.querySelector('p').textContent=pick(['Lauren steps out of a ring of violet light at the foot of the stairs. "You made it down. Take one of my gifts, and mind the dog."','The stairwell shimmers and Lauren appears, staff aglow. "Deeper means darker. Choose wisely, Cam."','Lauren scratches Thomas behind the ears and smiles. "Little T has earned something too. Pick one."']);
+ o.querySelectorAll('.boons button').forEach(btn=>btn.onclick=()=>takeBoon(+btn.dataset.i));o.querySelector('.boons button').focus({preventScroll:true})}
+function takeBoon(i){const b=G.offer&&G.offer[i];if(!b)return;b.f();G.offer=null;say(`Lauren grants ${b.n}. ${b.d}.`,'lvl');$('ov').hidden=true;ui()}
+function best(){try{return JSON.parse(localStorage.getItem('emberfall-best'))||null}catch(e){return null}}
+function end(won,by){G.over=true;const b=best();let rec=false;
+ if(!b||G.depth>b.depth||(won&&!b.won)){rec=true;try{localStorage.setItem('emberfall-best',JSON.stringify({depth:G.depth,won}))}catch(e){}}
+ const stats=`Floor ${G.depth} · level ${G.cam.lvl} · ${G.kills} foes · ${G.gold} gold`;
+ showOv(won?'Victory':'Cam has fallen',
+  won?'The Ashen Warden crumbles to cinders. Cam lifts the Ember Crown, and Thomas does a victory lap around the throne room.':`Slain by ${by} on floor ${G.depth}. Thomas sits by the stairs, waiting for the next brave soul.`,
+  stats+(rec?' · new best':''),'Start a new run');ui()}
+function showOv(h,p,s,btn){const o=$('ov');o.hidden=false;
+ o.innerHTML=`<div class="duo"><canvas width="16" height="16"></canvas><canvas width="16" height="16"></canvas></div><h2></h2><p></p><small></small><button class="big" id="go"></button>`;
+ const cs=o.querySelectorAll('canvas');cs[0].getContext('2d').drawImage(SP['cam'+(G&&G.over?age():2)],0,0);cs[1].getContext('2d').drawImage(SP['tom'+(G&&G.over?age():2)],0,0);
+ o.querySelector('h2').textContent=h;o.querySelector('p').textContent=p;o.querySelector('small').textContent=s;
+ const g=$('go');g.textContent=btn;g.onclick=start;g.focus({preventScroll:true})}
+function start(){if(G&&G.over)newGame();started=true;$('ov').hidden=true;ui()}
+function ui(){const c=G.cam,t=G.tom;
+ const ag=age();$('clvl').textContent=`Level ${c.lvl}, ${AGE[ag][0]}`;$('tage').textContent=`Little T, ${AGE[ag][1]}`;
+ for(const[id,k]of[['pcam','cam'],['ptom','tom']]){const g=$(id).getContext('2d');g.clearRect(0,0,16,16);g.drawImage(SP[k+ag],0,0)}
+$('chp').style.width=Math.max(0,c.hp/c.mhp*100)+'%';$('chpt').textContent=`${Math.max(0,c.hp)} / ${c.mhp}`;
+ $('cxp').style.width=c.xp/need(c.lvl)*100+'%';$('cst').textContent=`Atk ${c.a} · Def ${c.d} · ${c.wpn.n}, ${c.arm.n}`;
+ $('thp').style.width=Math.max(0,t.hp/t.mhp*100)+'%';$('thpt').textContent=t.ko?`Knocked out (${t.ko})`:`${t.hp} / ${t.mhp}`;
+ $('tst').textContent=`Atk ${t.a} · Def ${t.d} · ${t.ko?'resting':'following Cam'}`;$('tomCard').classList.toggle('ko',!!t.ko);
+ $('meta').innerHTML=`<span>Floor <b>${G.depth}</b> of ${LAST}</span><span class="g">Gold <b>${G.gold}</b></span><span>Foes felled <b>${G.kills}</b></span><span>Turn <b>${G.turn}</b></span>`;
+ const ks=ORDER.filter(k=>c.inv.includes(k));
+ $('inv').innerHTML=ks.length?ks.map((k,i)=>`<button data-k="${k}" title="${ITEM[k].d}"><span>${i+1}. ${ITEM[k].n} ×${c.inv.filter(x=>x===k).length}</span><em>${ITEM[k].d}</em></button>`).join(''):'<p class="empty">Nothing yet. Items are picked up by walking over them.</p>';
+ $('log').innerHTML=G.log.slice(-7).reverse().map(l=>`<li class="${l.c}">${l.m.replace(/</g,'&lt;')}</li>`).join('')}
+const hash=(x,y)=>(((x*374761393)^(y*668265263))>>>0)%997;
+function drawFloor(px,py,x,y){const h=hash(x,y);cx.fillStyle=h%7===0?'#30293b':'#2b2534';cx.fillRect(px,py,T,T);
+ cx.fillStyle='#3a3248';if(h%3===0)cx.fillRect(px+h%13,py+(h>>3)%13,2,1);if(h%5===0)cx.fillRect(px+(h>>2)%14,py+h%11,1,1);
+ cx.fillStyle='#221d2a';cx.fillRect(px,py+T-1,T,1);cx.fillRect(px+T-1,py,1,T)}
+function drawWall(px,py,x,y){cx.fillStyle='#4a3f5c';cx.fillRect(px,py,T,T);cx.fillStyle='#5f5276';cx.fillRect(px,py,T,2);
+ cx.fillStyle='#352c44';for(let r=0;r<3;r++){cx.fillRect(px,py+5+r*5,T,1);cx.fillRect(px+((y*3+r)%2?4:11),py+r*5,1,5)}
+ if(floorAt(x,y+1)){cx.fillStyle='#2c2438';cx.fillRect(px,py+T-3,T,3)}}
+function drawStairs(px,py){cx.fillStyle='#120e18';cx.fillRect(px+1,py+1,14,14);
+ ['#c4b38a','#9c8d6c','#76694f','#524936'].forEach((col,s)=>{cx.fillStyle=col;cx.fillRect(px+2+s,py+2+s*3,12-s*2,2)});
+ cx.strokeStyle='rgba(255,107,74,.8)';cx.lineWidth=1;cx.strokeRect(px+1.5,py+1.5,13,13)}
+function draw(now){requestAnimationFrame(draw);if(!G)return;
+ cx.fillStyle='#0a0810';cx.fillRect(0,0,cv.width,cv.height);
+ const c=G.cam,ox=Math.max(0,Math.min(MW-VW,c.x-(VW>>1))),oy=Math.max(0,Math.min(MH-VH,c.y-(VH>>1)));
+ for(let vy=0;vy<VH;vy++)for(let vx=0;vx<VW;vx++){const x=ox+vx,y=oy+vy,i=idx(x,y);if(!G.seen[i])continue;const px=vx*T,py=vy*T,t=G.map[i];
+  if(t===0)drawWall(px,py,x,y);else{drawFloor(px,py,x,y);if(t===2)drawStairs(px,py)}
+  if(!G.vis[i]){cx.fillStyle='rgba(10,8,16,.6)';cx.fillRect(px,py,T,T)}}
+ const at=(e)=>[(e.x-ox)*T,(e.y-oy)*T];
+ for(const it of G.items)if(G.vis[idx(it.x,it.y)]){const[px,py]=at(it);cx.drawImage(SP[it.k],px,py)}
+ const bob=Math.floor(now/400)%2;
+ for(const m of G.mons)if(G.vis[idx(m.x,m.y)]){const[px,py]=at(m);
+  if(m.boss){const g=cx.createRadialGradient(px+8,py+8,2,px+8,py+8,20);g.addColorStop(0,'rgba(255,120,60,.55)');g.addColorStop(1,'rgba(255,120,60,0)');cx.fillStyle=g;cx.fillRect(px-12,py-12,40,40)}
+  cx.drawImage(SP[m.s],px,py-(m.erratic?bob:0));
+  if(m.hp<m.mhp){cx.fillStyle='#120e18';cx.fillRect(px+1,py-1,14,2);cx.fillStyle='#e2445c';cx.fillRect(px+1,py-1,Math.max(1,14*m.hp/m.mhp),2)}}
+ if(!G.tom.ko&&G.tom.x>=0){const[px,py]=at(G.tom);cx.drawImage(SP['tom'+age()],px,py)}
+ {const[px,py]=at(c);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(px+3,py+15,10,1);cx.drawImage(SP['cam'+age()],px,py)}
+ const[lx,ly]=at(c),fl=Math.sin(now/180)*4+Math.sin(now/67)*2,g=cx.createRadialGradient(lx+8,ly+8,8,lx+8,ly+8,150+fl);
+ g.addColorStop(0,'rgba(255,160,80,.12)');g.addColorStop(.5,'rgba(255,120,60,.03)');g.addColorStop(1,'rgba(5,3,10,.45)');cx.fillStyle=g;cx.fillRect(0,0,cv.width,cv.height);
+ cx.font='bold 9px ui-monospace,monospace';cx.textAlign='center';
+ fx=fx.filter(f=>now-f.t<800);for(const f of fx){const a=(now-f.t)/800,[px,py]=at(f);cx.globalAlpha=1-a;cx.fillStyle='#000';cx.fillText(f.s,px+9,py-a*12+1);cx.fillStyle=f.c;cx.fillText(f.s,px+8,py-a*12);cx.globalAlpha=1}}
+const KM={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],q:[-1,-1],e:[1,-1],z:[-1,1],c:[1,1],k:[0,-1],j:[0,1],h:[-1,0],l:[1,0],y:[-1,-1],u:[1,-1],b:[-1,1],n:[1,1]};
+const NP={Numpad8:[0,-1],Numpad2:[0,1],Numpad4:[-1,0],Numpad6:[1,0],Numpad7:[-1,-1],Numpad9:[1,-1],Numpad1:[-1,1],Numpad3:[1,1],Numpad5:[0,0]};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(!$('ov').hidden){if(G&&G.offer){if(/^[123]$/.test(e.key)){e.preventDefault();takeBoon(+e.key-1)}return}if(k==='enter'||k===' '){e.preventDefault();start()}return}
+ if(e.target.closest&&e.target.closest('button')&&(k==='enter'||k===' '))return;
+ let done=true;
+ if(NP[e.code])act(...NP[e.code]);
+ else if(k===' '||k==='.')act(0,0);
+ else if(k==='enter'||k==='>')descend();
+ else if(/^Digit[1-9]$/.test(e.code)){const ks=ORDER.filter(x=>G.cam.inv.includes(x)),kk=ks[+e.code.slice(5)-1];if(kk)use(kk)}
+ else if(KM[k])act(...KM[k]);else done=false;
+ if(done)e.preventDefault()});
+cv.addEventListener('pointerdown',e=>{if(!G||!started)return;const r=cv.getBoundingClientRect(),c=G.cam,ox=Math.max(0,Math.min(MW-VW,c.x-(VW>>1))),oy=Math.max(0,Math.min(MH-VH,c.y-(VH>>1)));
+ const tx=Math.floor((e.clientX-r.left)/r.width*VW)+ox,ty=Math.floor((e.clientY-r.top)/r.height*VH)+oy,dx=Math.sign(tx-c.x),dy=Math.sign(ty-c.y);
+ if(!dx&&!dy&&G.map[idx(c.x,c.y)]===2)descend();else act(dx,dy)});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='stairsBtn')descend();else act(...b.dataset.d.split(',').map(Number))});
+$('inv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)use(b.dataset.k)});
+function fit(){const n=innerWidth<640;VW=n?15:25;VH=n?13:17;if(cv.width!==VW*T){cv.width=VW*T;cv.height=VH*T;cx.imageSmoothingEnabled=false}cv.parentElement.style.aspectRatio=`${VW}/${VH}`}
+addEventListener('resize',fit);fit();newGame();
+const b=best();
+showOv('Me and Little T','Something burns beneath the ruined keep of Emberfall. Cam starts out as a kid with a wooden sword and Thomas, his English bulldog, starts as a wobbly pup. Over eight floors they grow up together, into a bearded swordsman and a fearless bulldog. Bump into foes to attack. Thomas fights on his own, and Lauren the enchantress offers a gift each time you reach a new floor. If Cam dies, the run is over.',
+ b?`Best so far: floor ${b.depth}${b.won?', and the Warden defeated':''}`:'Reach floor 8 and defeat the Ashen Warden to win.','Begin the descent');
+requestAnimationFrame(draw);
+}
+</script>
+</body></html>
