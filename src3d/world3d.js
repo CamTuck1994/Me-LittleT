@@ -147,6 +147,12 @@ function weaponMesh(k){const g=new THREE.Group(),add=(geo,mat,y=0,x=0,z=0,ol=1.0
  case'cane':{add(new THREE.CylinderGeometry(.035,.035,1.5,8),toon({color:0x1a1012}),.5);const k2=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),std(0xffd45a,{metalness:.9,roughness:.2}));k2.position.y=-.25;g.add(k2);break}
  }return g}
 
+function sqf(x,z,n){const r=Math.hypot(x,z);if(r<1e-6)return[0,0];const c=x/r,s2=z/r,f=1/Math.pow(Math.pow(Math.abs(c),n)+Math.pow(Math.abs(s2),n),1/n);return[c*f*r,s2*f*r]}
+function superDome(rx,ry,rz,n,flat=1){const g=new THREE.SphereGeometry(1,40,20,0,Math.PI*2,0,Math.PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const[a,b]=sqf(x,z,n);const yy=flat<1?Math.min(y,flat)/flat:y;P.setXYZ(i,a*rx,yy*ry,b*rz)}g.computeVertexNormals();return g}
+function superBand(rx,rz,h,n){const g=new THREE.CylinderGeometry(1,1,h,48,2,false);const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(Math.hypot(x,z)<1e-6){P.setXYZ(i,0,y,0);continue}const[a,b]=sqf(x,z,n);P.setXYZ(i,a*rx,y+h/2,b*rz)}g.computeVertexNormals();return g}
+function brimGeo(w,d,t,curve){const sh=new THREE.Shape();sh.moveTo(-w/2,0);sh.quadraticCurveTo(-w/2,d*1.05,0,d);sh.quadraticCurveTo(w/2,d*1.05,w/2,0);sh.quadraticCurveTo(0,d*.12,-w/2,0);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:true,bevelThickness:t*.4,bevelSize:t*.5,bevelSegments:3,curveSegments:24});g.rotateX(Math.PI/2);g.translate(0,t,0);
+ const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);P.setY(i,P.getY(i)-curve*d*Math.pow(x/(w/2),2)*0.9-curve*.3*z)}g.computeVertexNormals();return g}
 function headBox(meshes,head){const box=new THREE.Box3(),v=new THREE.Vector3();
  for(const m of meshes){const sk=m.skeleton,hi=sk.bones.indexOf(head);if(hi<0)continue;const P=m.geometry.attributes.position,SI=m.geometry.attributes.skinIndex,SW=m.geometry.attributes.skinWeight;m.updateMatrixWorld(true);
   for(let i=0;i<P.count;i++){let best=0,bi=-1;for(let k=0;k<4;k++){const w=SW.getComponent(i,k);if(w>best){best=w;bi=SI.getComponent(i,k)}}if(bi===hi&&best>.5){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);box.expandByPoint(v)}}}
@@ -156,17 +162,20 @@ function human(key){const sp=SPEC[key];const g=gltf[sp.model];const obj=SU.clone
  const root=new THREE.Group(),inner=new THREE.Group();root.add(inner);inner.add(obj);S.add(root);root.updateMatrixWorld(true);
  const B={};obj.traverse(o=>{if(o.isBone)B[o.name]=o});const HP=new THREE.Vector3();B.Head.getWorldPosition(HP);const TOP=new THREE.Box3().setFromObject(obj,true).max.y,HK=(TOP-HP.y)/1.19;
  if(sp.cap){const c=sp.cap,hb=headBox(meshes,B.Head),W=hb.max.x-hb.min.x,Hh=hb.max.y-hb.min.y,D=hb.max.z-hb.min.z,cx=(hb.max.x+hb.min.x)/2,cz=(hb.max.z+hb.min.z)/2,top=hb.max.y;
-  const m=toon({color:c.color});mats.push(m);const gr=new THREE.Group();const part=(geo,mat,x,y,z,ol=1.04)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;if(ol)addOL(o,ol);gr.add(o);return o};
-  if(c.type==='beanie'){const ch=Hh*.36;part(new RoundedBoxGeometry(W*1.05,ch,D*1.05,4,Math.min(W,D)*.22),m,0,top+Hh*.03-ch/2,0);
-   const cuff=toon({color:new THREE.Color(c.color).multiplyScalar(.75)});mats.push(cuff);part(new RoundedBoxGeometry(W*1.08,Hh*.11,D*1.08,3,Hh*.045),cuff,0,top+Hh*.03-ch+Hh*.055,0,0)}
-  else if(c.type==='police'){const ch=Hh*.34;part(new RoundedBoxGeometry(W*1.07,ch,D*1.07,3,W*.06),m,0,top+Hh*.03-ch/2,0);
-   part(new RoundedBoxGeometry(W*1.2,Hh*.09,D*1.2,3,Hh*.035),m,0,top+Hh*.03,0);
-   const bk=toon({color:0x111114});mats.push(bk);part(new RoundedBoxGeometry(W*1.09,Hh*.1,D*1.09,2,Hh*.03),bk,0,top+Hh*.03-ch+Hh*.06,0,0);
-   const br=part(new RoundedBoxGeometry(W*.8,Hh*.04,D*.34,2,Hh*.018),bk,0,top+Hh*.03-ch+Hh*.01,D*.62);br.rotation.x=.18;
-   const bd=new THREE.Mesh(new THREE.CircleGeometry(W*.1,6),new THREE.MeshStandardMaterial({color:0xffd45a,metalness:.8,roughness:.3}));bd.position.set(0,top+Hh*.03-ch*.45,D*.54);gr.add(bd)}
-  else{const ch=Hh*.36;part(new RoundedBoxGeometry(W*1.08,ch,D*1.08,4,Math.min(W,D)*.12),m,0,top+Hh*.04-ch/2,0);
-   const br=part(new RoundedBoxGeometry(W*.86,Hh*.045,D*.5,2,Hh*.02),m,0,top+Hh*.04-ch+Hh*.02,D*.72);br.rotation.x=.12;
-   const bt=new THREE.Mesh(new THREE.SphereGeometry(W*.06,10,8),m);bt.position.set(0,top+Hh*.04,0);gr.add(bt)}
+  const m=toon({color:c.color});mats.push(m);const gr=new THREE.Group();const part=(geo,mat,y,ol=1.035)=>{const o=new THREE.Mesh(geo,mat);o.position.y=y;o.castShadow=true;if(ol)addOL(o,ol);gr.add(o);return o};
+  const Rx=W*.555,Rz=D*.555;
+  if(c.type==='beanie'){const base=top-Hh*.3;part(superDome(Rx,Hh*.42,Rz,3.2),m,base);
+   const cuff=toon({color:new THREE.Color(c.color).multiplyScalar(.72)});mats.push(cuff);part(superBand(Rx*1.04,Rz*1.04,Hh*.13,3.2),cuff,base+Hh*.02,1.03);
+   for(let k=-3;k<=3;k++){}}
+  else if(c.type==='police'){const base=top-Hh*.26;part(superDome(Rx,Hh*.3,Rz,3.4),m,base);
+   const crown=part(superDome(Rx*1.14,Hh*.1,Rz*1.14,3.6,.25),m,top+Hh*.02);
+   const bk=toon({color:0x111114});mats.push(bk);part(superBand(Rx*1.02,Rz*1.02,Hh*.11,3.4),bk,base+Hh*.005,1.03);
+   const br=part(brimGeo(W*.82,D*.42,Hh*.03,.06),bk,base-Hh*.01);br.position.z=Rz*.82;br.rotation.x=.25;
+   const bd=new THREE.Mesh(new THREE.CircleGeometry(W*.09,16),new THREE.MeshStandardMaterial({color:0xffd45a,metalness:.8,roughness:.3}));bd.position.set(0,base+Hh*.19,Rz*1.0);bd.rotation.x=-.25;gr.add(bd)}
+  else{const base=top-Hh*.27;part(superDome(Rx,Hh*.37,Rz,3.0),m,base);
+   const br=part(brimGeo(W*.86,D*.5,Hh*.032,.12),m,base+Hh*.06);br.position.z=Rz*.8;br.rotation.x=-.04;
+   const bt=new THREE.Mesh(new THREE.SphereGeometry(W*.05,12,8),m);bt.position.y=base+Hh*.38;gr.add(bt);
+   const seam=new THREE.Mesh(superBand(Rx*1.005,Rz*1.005,Hh*.012,3.0),toon({color:new THREE.Color(c.color).multiplyScalar(.6)}));seam.position.y=base+Hh*.02;gr.add(seam)}
   gr.position.set(cx,0,cz);S.add(gr);gr.updateMatrixWorld(true);B.Head.attach(gr)}
  if(sp.pony){const m=toon({color:sp.pony.color});mats.push(m);const p=new THREE.Mesh(new THREE.SphereGeometry(0.28,12,10),m);p.scale.set(.8,1.6,.8).multiplyScalar(HK);p.position.set(0,TOP-0.75*HK,HP.z-0.95*HK);p.rotation.x=0.5;S.add(p);p.updateMatrixWorld(true);B.Head.attach(p);addOL(p,1.06);
   if(sp.pony.hl){const h=new THREE.Mesh(new THREE.SphereGeometry(0.29,12,10,0,Math.PI*0.6),toon({color:sp.pony.hl}));h.scale.copy(p.scale);h.position.copy(p.position);h.rotation.copy(p.rotation);S.add(h);h.updateMatrixWorld(true);B.Head.attach(h)}}
