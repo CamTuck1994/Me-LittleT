@@ -7,6 +7,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import mMedium from './models/character-medium.glb';
 import mSmall from './models/character-small.glb';
 import mLarge from './models/character-large.glb';
@@ -38,16 +39,16 @@ const MODELS={medium:mMedium,small:mSmall,large:mLarge,fem:mFem};
 const ANIMS={idle:aIdle,run:aRun,attack:aAttack,punch:aPunch,shoot:aShoot,death:aDeath,jump:aJump,crouch:aCrouch,kick:aKick};
 const SKINS={cam0:sCam0,cam1:sCam1,cam2:sCam2,lauren:sLauren,gob:sGob,skel:sSkel,orc:sOrc,wraith:sWraith,troll:sTroll,doc:sDoc,ivan:sIvan,boss:sBoss,keeper:sKeeper};
 const GW=960,GH=540;
-const CAP_CAM={color:0x34353f,h:.8,tilt:-.12};
+const CAP_CAM={color:0x2c2d36};
 // character specs
 const SPEC={
  cam0:{model:'small',skin:'cam0',cap:CAP_CAM,s:.74},
  cam1:{model:'medium',skin:'cam1',cap:CAP_CAM,s:.84},
  cam2:{model:'medium',skin:'cam2',cap:CAP_CAM,s:.92},
- lauren:{model:'fem',skin:'lauren',cap:{color:0x1c2440,h:.75,tilt:-.1,band:0x101010,badge:1},pony:{color:0x5c3a24,hl:0xd8b070},s:.9},
+ lauren:{model:'fem',skin:'lauren',cap:{color:0x1c2440,type:'police'},pony:{color:0x5c3a24,hl:0xd8b070},s:.9},
  keeper:{model:'medium',skin:'keeper',s:.92},
- gob:{model:'medium',skin:'gob',cap:{color:0x2a5a2a,h:.95,tilt:0,brim:0},s:.82},
- skel:{model:'medium',skin:'skel',cap:{color:0x18181c,h:.95,tilt:0,brim:0},w:'crowbar',s:.9},
+ gob:{model:'medium',skin:'gob',cap:{color:0x2a6a3a,type:'beanie'},s:.82},
+ skel:{model:'medium',skin:'skel',cap:{color:0x1a1a20,type:'beanie'},w:'crowbar',s:.9},
  orc:{model:'large',skin:'orc',w:'chain',s:.92},
  wraith:{model:'medium',skin:'wraith',w:'pipe',s:.92},
  troll:{model:'large',skin:'troll',w:'pipe',s:1.04},
@@ -146,16 +147,27 @@ function weaponMesh(k){const g=new THREE.Group(),add=(geo,mat,y=0,x=0,z=0,ol=1.0
  case'cane':{add(new THREE.CylinderGeometry(.035,.035,1.5,8),toon({color:0x1a1012}),.5);const k2=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),std(0xffd45a,{metalness:.9,roughness:.2}));k2.position.y=-.25;g.add(k2);break}
  }return g}
 
+function headBox(meshes,head){const box=new THREE.Box3(),v=new THREE.Vector3();
+ for(const m of meshes){const sk=m.skeleton,hi=sk.bones.indexOf(head);if(hi<0)continue;const P=m.geometry.attributes.position,SI=m.geometry.attributes.skinIndex,SW=m.geometry.attributes.skinWeight;m.updateMatrixWorld(true);
+  for(let i=0;i<P.count;i++){let best=0,bi=-1;for(let k=0;k<4;k++){const w=SW.getComponent(i,k);if(w>best){best=w;bi=SI.getComponent(i,k)}}if(bi===hi&&best>.5){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);box.expandByPoint(v)}}}
+ return box}
 function human(key){const sp=SPEC[key];const g=gltf[sp.model];const obj=SU.clone(g.scene);const tex=texs[sp.skin];
  const mats=[],meshes=[];obj.traverse(o=>{if(o.isMesh){const m=toon({map:tex});o.material=m;mats.push(m);o.castShadow=true;o.frustumCulled=false;meshes.push(o)}});meshes.forEach(m=>outline(m));
  const root=new THREE.Group(),inner=new THREE.Group();root.add(inner);inner.add(obj);S.add(root);root.updateMatrixWorld(true);
  const B={};obj.traverse(o=>{if(o.isBone)B[o.name]=o});const HP=new THREE.Vector3();B.Head.getWorldPosition(HP);const TOP=new THREE.Box3().setFromObject(obj,true).max.y,HK=(TOP-HP.y)/1.19;
- if(sp.cap){const c=sp.cap,m=toon({color:c.color}),gr=new THREE.Group();mats.push(m);
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(.66,28,14,0,Math.PI*2,0,Math.PI/2),m);dome.scale.set(1,c.h??.8,1.02);dome.castShadow=true;gr.add(dome);addOL(dome,1.05);
-  if(c.brim!==0){const brim=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.06,24,1,false,-Math.PI/2,Math.PI),m);brim.scale.set(1.05,1,1.25);brim.position.set(0,.02,.55);gr.add(brim);addOL(brim,1.06)}
-  if(c.band){const b=new THREE.Mesh(new THREE.CylinderGeometry(.665,.665,.12,24,1,true),toon({color:c.band}));b.position.y=.06;gr.add(b)}
-  if(c.badge){const b=new THREE.Mesh(new THREE.CircleGeometry(.11,6),new THREE.MeshStandardMaterial({color:0xffd45a,metalness:.8,roughness:.3}));b.position.set(0,.22,.64);gr.add(b)}
-  gr.position.set(0,TOP-.4*HK,HP.z+(c.dz??-.26)*HK);gr.rotation.x=c.tilt??-.12;gr.scale.setScalar((c.s??.92)*HK);S.add(gr);gr.updateMatrixWorld(true);B.Head.attach(gr)}
+ if(sp.cap){const c=sp.cap,hb=headBox(meshes,B.Head),W=hb.max.x-hb.min.x,Hh=hb.max.y-hb.min.y,D=hb.max.z-hb.min.z,cx=(hb.max.x+hb.min.x)/2,cz=(hb.max.z+hb.min.z)/2,top=hb.max.y;
+  const m=toon({color:c.color});mats.push(m);const gr=new THREE.Group();const part=(geo,mat,x,y,z,ol=1.04)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;if(ol)addOL(o,ol);gr.add(o);return o};
+  if(c.type==='beanie'){const ch=Hh*.36;part(new RoundedBoxGeometry(W*1.05,ch,D*1.05,4,Math.min(W,D)*.22),m,0,top+Hh*.03-ch/2,0);
+   const cuff=toon({color:new THREE.Color(c.color).multiplyScalar(.75)});mats.push(cuff);part(new RoundedBoxGeometry(W*1.08,Hh*.11,D*1.08,3,Hh*.045),cuff,0,top+Hh*.03-ch+Hh*.055,0,0)}
+  else if(c.type==='police'){const ch=Hh*.34;part(new RoundedBoxGeometry(W*1.07,ch,D*1.07,3,W*.06),m,0,top+Hh*.03-ch/2,0);
+   part(new RoundedBoxGeometry(W*1.2,Hh*.09,D*1.2,3,Hh*.035),m,0,top+Hh*.03,0);
+   const bk=toon({color:0x111114});mats.push(bk);part(new RoundedBoxGeometry(W*1.09,Hh*.1,D*1.09,2,Hh*.03),bk,0,top+Hh*.03-ch+Hh*.06,0,0);
+   const br=part(new RoundedBoxGeometry(W*.8,Hh*.04,D*.34,2,Hh*.018),bk,0,top+Hh*.03-ch+Hh*.01,D*.62);br.rotation.x=.18;
+   const bd=new THREE.Mesh(new THREE.CircleGeometry(W*.1,6),new THREE.MeshStandardMaterial({color:0xffd45a,metalness:.8,roughness:.3}));bd.position.set(0,top+Hh*.03-ch*.45,D*.54);gr.add(bd)}
+  else{const ch=Hh*.36;part(new RoundedBoxGeometry(W*1.08,ch,D*1.08,4,Math.min(W,D)*.12),m,0,top+Hh*.04-ch/2,0);
+   const br=part(new RoundedBoxGeometry(W*.86,Hh*.045,D*.5,2,Hh*.02),m,0,top+Hh*.04-ch+Hh*.02,D*.72);br.rotation.x=.12;
+   const bt=new THREE.Mesh(new THREE.SphereGeometry(W*.06,10,8),m);bt.position.set(0,top+Hh*.04,0);gr.add(bt)}
+  gr.position.set(cx,0,cz);S.add(gr);gr.updateMatrixWorld(true);B.Head.attach(gr)}
  if(sp.pony){const m=toon({color:sp.pony.color});mats.push(m);const p=new THREE.Mesh(new THREE.SphereGeometry(0.28,12,10),m);p.scale.set(.8,1.6,.8).multiplyScalar(HK);p.position.set(0,TOP-0.75*HK,HP.z-0.95*HK);p.rotation.x=0.5;S.add(p);p.updateMatrixWorld(true);B.Head.attach(p);addOL(p,1.06);
   if(sp.pony.hl){const h=new THREE.Mesh(new THREE.SphereGeometry(0.29,12,10,0,Math.PI*0.6),toon({color:sp.pony.hl}));h.scale.copy(p.scale);h.position.copy(p.position);h.rotation.copy(p.rotation);S.add(h);h.updateMatrixWorld(true);B.Head.attach(h)}}
  // weapon socket: +Y along arm outward in bind pose
