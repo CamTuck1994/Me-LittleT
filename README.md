@@ -24,6 +24,12 @@ Each district has a route map. Choose where to go next:
 
 One life only. If Cam goes down, the run is over.
 
+## On the way
+
+Each of the eight districts has its own look, from the docks and the park to the market and the subway.
+
+Between stops you'll sometimes run into a random encounter: a short scene with two choices, each with its own risk or reward. You can also find key items, which are unique finds with a lasting perk for the rest of the run. You get at most one of each, such as the Lucky tennis ball (Thomas sometimes bites twice), the Hi-vis jacket (more defence and health) or Lauren's spare radio (she softens up every district boss).
+
 ## Lauren's upgrades
 
 After each district, Officer Lauren offers three upgrades. Pick one. Each upgrade rolls a tier: Common, Uncommon, Rare or Epic. Higher tiers are bigger boosts, or better weapons.
