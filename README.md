@@ -38,6 +38,20 @@ After each district, Officer Lauren offers three upgrades. Pick one. Each upgrad
 - **Weapons** replace whatever Cam is holding. There are lots to find, from the Star Shield and Steel Claws up to the Split-Soul Katana and Cosmic Gauntlet, and each has its own trick, like ricocheting, striking twice or hitting every crook.
 - **Boosts** permanently raise attack, defence or health for both Cam and Thomas.
 
+## Stats and the character screen
+
+Click Cam or Thomas, either on their cards at the side or on the characters themselves, to open their character screen. It shows their sprite, a breakdown of every stat, and their gear: Cam's weapon, armour, key items and pack, and Thomas's powers and the key items that are just for him. Use the tabs or the arrow keys to switch between them, and `Esc` to close.
+
+| Stat | What it does |
+| --- | --- |
+| Attack | Damage dealt. Cam's includes his weapon |
+| Defence | Damage blocked. Cam's includes his armour |
+| Speed | Who acts first in a fight |
+| Luck | Each point adds 1% critical hit chance, on top of a 5% base. Crit weapons add 16% more |
+| Special | Each point makes weapon abilities hit 6% harder: ricochets, second strikes, sweeps, lightning, burns, Black Sparks and so on. It also raises the freeze chance and drain healing. For Thomas, it powers up Toxic Fart and Zoomy Crash |
+
+Luck and Special grow as Cam levels up. Lauren can offer a Lucky streak (more luck) or a Necklace attunement (more special), and Uncle Dev sometimes stocks a four-leaf clover or a comic book.
+
 ## Battle commands
 
 **Cam**
@@ -76,4 +90,4 @@ In story scenes, click or press `Enter` or `Space` to move on, and `Esc` to skip
 
 ## Credits
 
-All the art is original, drawn in the browser with hand-written vector code. The source is in `src2d/`, and `src2d/build.py` shows how it goes into `index.html`. An earlier 3D version is kept in `archive/index-3d.html` and `src3d/`. See [CREDITS.md](CREDITS.md) for details.
+All the art is original, drawn in the browser with hand-written vector code. The source is in `src2d/`, and `src2d/build.py` shows how it goes into `index.html`. `src2d/stats.js` holds the Luck, Special and character screen code, and `src2d/build_stats.py` patches it into `index.html`. An earlier 3D version is kept in `archive/index-3d.html` and `src3d/`. See [CREDITS.md](CREDITS.md) for details.

@@ -101,25 +101,48 @@ kbd{font:600 12px ui-monospace,monospace;background:var(--panel);border:1px soli
 @media(max-width:640px){.ov{position:fixed;z-index:20}.bui{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bui .cmd{grid-column:1/-1;order:-1}.bp{min-height:0}
  .boons,.shopl{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr)}.mapui{padding:8px;gap:6px}.node canvas{height:34px}.node{font-size:11px;padding:4px 2px}.node b{font-size:12px}.node span{display:none}.route{gap:5px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.kit div{display:flex;gap:.6em;align-items:center;padding:.4em .6em;border:1px solid #2a3350;border-radius:8px;margin:.3em 0;background:#141a2c}.kit b{font-size:.92em}.kit em{display:block;font-style:normal;font-size:.8em;color:#9aa4b8}.kit .empty{color:#7a8296;font-size:.9em;margin:.2em 0}.encb{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:.4em}</style></head><body>
+.kit div{display:flex;gap:.6em;align-items:center;padding:.4em .6em;border:1px solid #2a3350;border-radius:8px;margin:.3em 0;background:#141a2c}.kit b{font-size:.92em}.kit em{display:block;font-style:normal;font-size:.8em;color:#9aa4b8}.kit .empty{color:#7a8296;font-size:.9em;margin:.2em 0}.encb{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:.4em}.card[role=button]{cursor:pointer;transition:border-color .15s,transform .15s}.card[role=button]:hover{border-color:var(--mute)}.card[role=button]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card .more{font-size:12px;color:var(--blue);margin-top:2px;font-weight:700}
+.pr2{cursor:pointer}
+.cs{position:absolute;inset:0;z-index:8;background:rgba(6,8,14,.9);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.cs[hidden]{display:none}
+.csb{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:12px;width:min(920px,100%);max-height:100%;overflow:auto;padding:12px 14px 14px}
+.cst{display:flex;gap:6px;margin:0 44px 10px 0}.cst button{min-height:36px;padding:4px 16px;font:600 16px Oswald,sans-serif;background:#121a2c}.cst button[aria-selected=true]{border-color:var(--acc);color:var(--acc)}
+.csx{position:absolute;top:10px;right:12px;min-height:36px;width:40px;padding:0;font-size:18px}
+.csg{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.1fr) minmax(0,1.2fr);gap:14px;align-items:start}
+.csp{text-align:center;display:flex;flex-direction:column;gap:5px}.csp canvas{width:auto;max-width:100%;max-height:250px;margin:0 auto;background:radial-gradient(circle at 50% 40%,#2a3448,#0c1018 75%);border-radius:10px}
+.csp canvas.low{max-height:170px}
+.csp h2{font:700 26px/1.05 Oswald,Impact,sans-serif;margin:4px 0 0;color:var(--acc)}.csp p{margin:0;color:var(--mute);font-size:14px}.csp small{color:var(--mute);font-size:12.5px}
+.csb h4{font:600 13px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:8px 0 5px}.csb h4:first-child{margin-top:0}
+.csr{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:3px 9px 4px;line-height:1.25;border:1px solid #2a3350;border-radius:8px;margin:0 0 4px;background:#141a2c}
+.csr .csn{font-weight:700;font-size:14px}.csr b{font:700 16px Oswald,sans-serif;text-align:right}.csr em{grid-column:1/-1;font-style:normal;font-size:12.5px;color:#9aa4b8}
+.csr.lk{border-color:#6a5a1e}.csr.lk b{color:#ffd34d}.csr.sp{border-color:#4d3570}.csr.sp b{color:#c77dff}
+.csw{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:4px 9px;line-height:1.3;border:1px solid #2a3350;border-radius:8px;margin:0 0 5px;background:#141a2c}
+.csw b{font-size:14.5px}.csw .pl{font-size:12.5px;color:var(--gold);font-weight:700;align-self:center}.csw em{grid-column:1/-1;font-style:normal;font-size:12.5px;color:#9aa4b8}.csw.lock{opacity:.5}.csw.lock .pl{color:var(--mute)}
+.csi{display:flex;gap:.6em;align-items:center;padding:.35em .6em;border:1px solid #2a3350;border-radius:8px;margin:0 0 5px;background:#141a2c}.csi b{font-size:13.5px}.csi em{display:block;font-style:normal;font-size:12px;color:#9aa4b8}
+.cspk{margin:0;font-size:13px;color:var(--ink)}.csb .empty{color:#7a8296;font-size:13px;margin:0}
+@media (max-width:760px){.cs{position:fixed;padding:8px}.csg{grid-template-columns:1fr}.csp canvas,.csp canvas.low{max-height:150px}}
+.bar b{display:block}
+</style></head><body>
 <header><h1>Me and <span>Little T</span></h1><p>Cam and Thomas take back Port Ellis, one street fight at a time.</p></header>
 <main class="game">
  <section>
   <div class="stage" style="position:relative"><canvas id="cv" width="960" height="540" aria-label="Battle stage"></canvas>
    <div class="mapui" id="mapui" hidden></div>
    <div class="ov" id="ov"><h2>Loading the city…</h2></div>
-   <div class="dlg" id="dlg" hidden><canvas width="160" height="160" aria-hidden="true"></canvas><div class="tx" tabindex="0"><b></b><p aria-live="polite"></p><span class="nx">Click, Enter or Space ▸</span></div><button class="skip">Skip scene (Esc)</button></div></div>
+   <div class="dlg" id="dlg" hidden><canvas width="160" height="160" aria-hidden="true"></canvas><div class="tx" tabindex="0"><b></b><p aria-live="polite"></p><span class="nx">Click, Enter or Space ▸</span></div><button class="skip">Skip scene (Esc)</button></div>
+   <div class="cs" id="cs" hidden role="dialog" aria-modal="true" aria-labelledby="csH"></div></div>
   <div class="bui" id="bui" hidden>
    <div class="bp" id="elist"></div>
    <div class="bp cmd" id="cmd"></div>
    <div class="bp" id="plist"></div>
   </div>
-  <p class="help">Pick commands with the mouse, or with <kbd>1</kbd>–<kbd>6</kbd> and <kbd>Esc</kbd> to go back. On the route map, choose where to go next.</p>
+  <p class="help">Click Cam or Thomas to see their stats and gear. Pick commands with the mouse, or with <kbd>1</kbd>–<kbd>6</kbd> and <kbd>Esc</kbd> to go back. On the route map, choose where to go next.</p>
   <ul class="log" id="log" aria-live="polite"></ul>
  </section>
  <aside class="side">
-  <div class="card" id="camCard"><canvas id="pcam" width="112" height="112"></canvas><div><div class="nm">Cam <span id="clvl"></span></div><div class="bar"><i id="chp"></i><b id="chpt"></b></div><div class="bar x"><i id="cxp"></i></div><div class="st" id="cst"></div></div></div>
-  <div class="card" id="tomCard"><canvas id="ptom" width="112" height="112"></canvas><div><div class="nm">Thomas <span id="tage">Little T</span></div><div class="bar t"><i id="thp"></i><b id="thpt"></b></div><div class="st" id="tst"></div></div></div>
+  <div class="card" id="camCard" role="button" tabindex="0" aria-label="Open Cam's character screen" title="Click for Cam's stats and gear"><canvas id="pcam" width="112" height="112"></canvas><div><div class="nm">Cam <span id="clvl"></span></div><div class="bar"><i id="chp"></i><b id="chpt"></b></div><div class="bar x"><i id="cxp"></i></div><div class="st" id="cst"></div><div class="more">Stats and gear ▸</div></div></div>
+  <div class="card" id="tomCard" role="button" tabindex="0" aria-label="Open Thomas's character screen" title="Click for Thomas's stats and gear"><canvas id="ptom" width="112" height="112"></canvas><div><div class="nm">Thomas <span id="tage">Little T</span></div><div class="bar t"><i id="thp"></i><b id="thpt"></b></div><div class="st" id="tst"></div><div class="more">Stats and powers ▸</div></div></div>
   <div class="meta" id="meta"></div>
   <h3>Weapon</h3><div class="pw" id="pw"></div>
   <h3>Pack</h3><div class="inv" id="inv"></div><h3>Key items</h3><div class="kit" id="kit"></div>
@@ -1190,7 +1213,8 @@ const DROPS=['potion','potion','potion','treat','treat','bomb','scroll','pepper'
 
 BOOST.push(
  {id:'spd',n:'Speed boost',d:m=>`Cam and Thomas act sooner in every fight (+${Math.round(3*m)} speed)`,f:m=>{G.cam.spd=(G.cam.spd||10)+Math.round(3*m);G.tom.spd=(G.tom.spd||10)+Math.round(3*m)}},
- {id:'luck',n:'Lucky streak',d:m=>G.perk.luck?`Already lucky, so Cam +${Math.round(m)} attack instead`:'Cam lands critical hits three times as often',f:m=>{if(G.perk.luck){G.cam.ba+=Math.round(m);equip()}else G.perk.luck=1}},
+ {id:'luck',n:'Lucky streak',d:m=>`Cam and Thomas +${Math.round(4*m)} luck (more critical hits), permanently`,f:m=>{G.cam.lck+=Math.round(4*m);G.tom.lck+=Math.round(4*m)}},
+ {id:'spc',n:'Necklace attunement',d:m=>`Cam and Thomas +${Math.round(3*m)} special (weapon abilities and powers hit harder), permanently`,f:m=>{G.cam.spc+=Math.round(3*m);G.tom.spc+=Math.round(3*m)}},
  {id:'medic',n:'Field medic',d:m=>`After each fight, heal ${Math.round(10*m)}% more`,f:m=>{G.perk.heal=(G.perk.heal||0)+.1*m}},
  {id:'tings',n:'Tings magnet',d:m=>`${Math.round(15*m)}% more Tings from every fight`,f:m=>{G.perk.tings=(G.perk.tings||0)+.15*m}},
  {id:'train',n:'Thomas training',d:m=>`Thomas +${Math.round(2*m)} attack and +${Math.round(5*m)} max health`,f:m=>{const t=G.tom;t.a+=Math.round(2*m);t.mhp+=Math.round(5*m);t.hp=t.mhp;t.ko=false}},
@@ -1275,8 +1299,8 @@ ENC.push(
 
 function newRun(){fx=[];P=[];FX=[];
  G={keys:[],depth:1,maxD:1,gold:0,kills:0,log:[],over:false,perk:{},charge:30,
-  cam:{id:'cam',name:'Cam',hp:40,mhp:40,ba:6,bd:1,lvl:1,xp:0,wpn:WPN[0],arm:ARM[0],inv:['potion','potion','treat'],spd:10},
-  tom:{id:'tom',name:'Thomas',hp:28,mhp:28,a:5,d:0,spd:13,ko:false}};
+  cam:{id:'cam',name:'Cam',hp:40,mhp:40,ba:6,bd:1,lvl:1,xp:0,wpn:WPN[0],arm:ARM[0],inv:['potion','potion','treat'],spd:10,lck:3,spc:3},
+  tom:{id:'tom',name:'Thomas',hp:28,mhp:28,a:5,d:0,spd:13,ko:false,lck:5,spc:2}};
  equip();newDistrict();
  say('On a walk with Thomas, Cam found a strange necklace. It does nothing for him, but Officer Lauren can use it to conjure gear.','lvl');
  say('Word is out. Every crook in Port Ellis wants that necklace.','bad');ui()}
@@ -1358,7 +1382,7 @@ async function resolve(){B.busy=true;B.act=null;renderBattleUI();
   B.cur=w;await doAct(w,ac.cmd);if(!B||B.over)return;B.order=B.order.filter(x=>x!==w);renderBattleUI();ui();if(await checkEnd())return}
  B.cur=null;
  const c=G.cam;if(c.def)tween(c,{ang:0,lean:0,sq:0},220);if(G.tom.guard)tween(G.tom,{sq:0,ox:0},220);c.def=0;G.tom.def=0;G.tom.guard=0;if(B.blade)B.blade--;if(B.shaken)B.shaken--;for(const k in B.cd)if(B.cd[k]>0&&k!=='beast')B.cd[k]--;if(B.howl)B.howl--;if(B.rage)B.rage--;if(B.bone)B.bone--;if(B.beast&&--B.beast<=0){tween(G.tom,{big:0},500);say('Thomas shrinks back to normal size, panting happily.','dim')}
- if(B.poison){B.poison--;const pd=3+G.depth*2;for(const e of alive()){const[x,y]=hitPt(e);for(let i=0;i<8;i++)P.push({x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*40,vx:(Math.random()-.5)*30,vy:-20-Math.random()*30,l:0,m:.8,c:B.fire?pick(['255,150,50','255,90,40']):'140,220,60',s:9,g:0});e.hp-=pd;e.fl=performance.now();pop(e,String(pd),'#a8ff60');if(e.hp<=0)down(G.tom,e)}say(B.fire?`Flames lick at the crooks. Every crook takes ${pd} burn damage.`:`The stink lingers. Every crook takes ${pd} poison damage.`,'good');renderBattleUI();if(await checkEnd())return}
+ if(B.poison){B.poison--;const pd=Math.round((3+G.depth*2)*(B.pm||1));for(const e of alive()){const[x,y]=hitPt(e);for(let i=0;i<8;i++)P.push({x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*40,vx:(Math.random()-.5)*30,vy:-20-Math.random()*30,l:0,m:.8,c:B.fire?pick(['255,150,50','255,90,40']):'140,220,60',s:9,g:0});e.hp-=pd;e.fl=performance.now();pop(e,String(pd),'#a8ff60');if(e.hp<=0)down(G.tom,e)}say(B.fire?`Flames lick at the crooks. Every crook takes ${pd} burn damage.`:`The stink lingers. Every crook takes ${pd} poison damage.`,'good');renderBattleUI();if(await checkEnd())return}
  if(G.perk.regen&&c.hp<c.mhp){c.hp=Math.min(c.mhp,c.hp+3);pop(c,'+3','#9ee6b0')}
  if(B.buddy&&--B.buddy.t<=0){puff(B.buddy);say('Sparkit yawns and zips back into the necklace.','dim');B.buddy=null}
  B.round++;ui();startInput()}
@@ -1380,28 +1404,28 @@ async function camSwing(tg,arc){const c=G.cam;
 function freeze(e){e.frozen=1;const[x,y]=hitPt(e);pop(e,'Frozen!','#9fe0ff');for(let i=0;i<16;i++){const an=Math.random()*6.28,v=40+Math.random()*120;P.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,l:0,m:.7,c:'170,230,255',s:5,g:0})}}
 async function camAttack(tg){const c=G.cam,wp=c.wpn,sp=wp.sp,T=()=>performance.now(),o=wopt();
  const others=()=>alive().filter(e=>e!==tg);
- if(wp.st==='punch'){await camPunch(tg);let r=dmgCalc(c,tg,1,o);
-  if(sp==='spark'&&r&&Math.random()<.25){r={d:Math.round(r.d*2.5),cr:true};FX.push({k:'title',t:T(),s:'Black Spark!',c:'#c77dff'});FX.push({k:'flash',t:T(),c:'60,0,90'});FX.push({k:'shake',t:T()})}
-  hurt(c,tg,r);if(sp==='freeze'&&r&&tg.hp>0&&Math.random()<.4)freeze(tg);
-  if(sp==='twice'&&tg.hp>0){await tween(c,{ang:.2,lean:.02,ox:c.ox-14},90,'out');await tween(c,{ang:1.7,lean:.22,ox:c.ox+18},80,'in');hurt(c,tg,dmgCalc(c,tg,.75,o))}
+ if(wp.st==='punch'){await camPunch(tg);let r=dmgCalc(c,tg,1,{...o,ab:sp==='freeze'});
+  if(sp==='spark'&&r&&Math.random()<.25){r={d:Math.round(r.d*2.5*spM(c)),cr:true};FX.push({k:'title',t:T(),s:'Black Spark!',c:'#c77dff'});FX.push({k:'flash',t:T(),c:'60,0,90'});FX.push({k:'shake',t:T()})}
+  hurt(c,tg,r);if(sp==='freeze'&&r&&tg.hp>0&&Math.random()<frzCh())freeze(tg);
+  if(sp==='twice'&&tg.hp>0){await tween(c,{ang:.2,lean:.02,ox:c.ox-14},90,'out');await tween(c,{ang:1.7,lean:.22,ox:c.ox+18},80,'in');hurt(c,tg,dmgCalc(c,tg,.75,{...o,ab:1}))}
   await wait(170);await back(c);return}
  if(wp.st==='throw'){A3(c,'attack',360);await tween(c,{ang:-2.3,lean:-.1,sq:.05},220,'out');const[hx,hy]=handPos();c.hold='none';await tween(c,{ang:1.3,lean:.16,sq:-.03},100,'in');
   const[tx,ty]=hitPt(tg);FX.push({k:'proj',t:T(),x0:hx,y0:hy,x1:tx,y1:ty,ms:240,draw:(WDRAW[c.wpn.k+'P']||WDRAW.shieldP)});await wait(240);hurt(c,tg,dmgCalc(c,tg,1,o));
-  let lx=tx,ly=ty;const al=others();if(al.length){const o2=pick(al),[x2,y2]=hitPt(o2);FX.push({k:'proj',t:T(),x0:tx,y0:ty,x1:x2,y1:y2,ms:200,draw:(WDRAW[c.wpn.k+'P']||WDRAW.shieldP)});await wait(200);hurt(c,o2,dmgCalc(c,o2,.6,o));lx=x2;ly=y2}
+  let lx=tx,ly=ty;const al=others();if(al.length){const o2=pick(al),[x2,y2]=hitPt(o2);FX.push({k:'proj',t:T(),x0:tx,y0:ty,x1:x2,y1:y2,ms:200,draw:(WDRAW[c.wpn.k+'P']||WDRAW.shieldP)});await wait(200);hurt(c,o2,dmgCalc(c,o2,.6,{...o,ab:1}));lx=x2;ly=y2}
   tween(c,{ang:-.3,lean:0,sq:0},200);const[bx,by]=handPos();FX.push({k:'proj',t:T(),x0:lx,y0:ly,x1:bx,y1:by,ms:300,draw:(WDRAW[c.wpn.k+'P']||WDRAW.shieldP)});await wait(300);c.hold=null;await tween(c,{ang:0},200);return}
  if(wp.st==='blast'){const all=sp==='all';A3(c,'shoot',1300);await tween(c,{ang:1.55,lean:-.06,sq:.04},220,'out');FX.push({k:'charge',t:T(),ms:420});await wait(420);
   const[hx,hy]=handPos();const col=all?'255,210,120':'120,220,255';
-  if(all){FX.push({k:'title',t:T(),s:'Cosmic Gauntlet!',c:'#ffd27a'});FX.push({k:'flash',t:T(),c:'255,230,170'});FX.push({k:'shake',t:T()});for(const e of alive()){const[tx,ty]=hitPt(e);FX.push({k:'orb',t:T(),x0:hx,y0:hy,x1:tx,y1:ty,ms:280,c:col})}tween(c,{ox:-14,lean:-.1},120);await wait(280);for(const e of alive()){const[tx,ty]=hitPt(e);FX.push({k:'burst',t:T(),x:tx,y:ty});hurt(c,e,dmgCalc(c,e,1,o))}}
-  else{const[tx,ty]=hitPt(tg);FX.push({k:'orb',t:T(),x0:hx,y0:hy,x1:tx,y1:ty,ms:260,c:col});tween(c,{ox:-14,lean:-.1},120);await wait(260);FX.push({k:'burst',t:T(),x:tx,y:ty});hurt(c,tg,dmgCalc(c,tg,1,o))}
+  if(all){FX.push({k:'title',t:T(),s:'Cosmic Gauntlet!',c:'#ffd27a'});FX.push({k:'flash',t:T(),c:'255,230,170'});FX.push({k:'shake',t:T()});for(const e of alive()){const[tx,ty]=hitPt(e);FX.push({k:'orb',t:T(),x0:hx,y0:hy,x1:tx,y1:ty,ms:280,c:col})}tween(c,{ox:-14,lean:-.1},120);await wait(280);for(const e of alive()){const[tx,ty]=hitPt(e);FX.push({k:'burst',t:T(),x:tx,y:ty});hurt(c,e,dmgCalc(c,e,1,{...o,ab:1}))}}
+  else{const[tx,ty]=hitPt(tg);FX.push({k:'orb',t:T(),x0:hx,y0:hy,x1:tx,y1:ty,ms:260,c:col});tween(c,{ox:-14,lean:-.1},120);await wait(260);FX.push({k:'burst',t:T(),x:tx,y:ty});hurt(c,tg,dmgCalc(c,tg,1,{...o,ab:sp==='pierce'}))}
   await wait(300);await tween(c,{ang:0,ox:0,lean:0,sq:0},260);return}
- await camSwing(tg,wp.fx==='cut'&&!wp.fc);let r=dmgCalc(c,tg,1,o);
+ await camSwing(tg,wp.fx==='cut'&&!wp.fc);let r=dmgCalc(c,tg,1,{...o,ab:sp==='drain'||sp==='burn'});
  if(wp.fc&&r){const[x,y]=hitPt(tg);FX.push({k:'cut',t:T(),x,y,dir:1,c:wp.fc});hurt(c,tg,r,'none')}else hurt(c,tg,r,wp.fx);
- if(sp==='twice'&&tg.hp>0){await tween(c,{ang:-1.4,lean:-.06},110,'out');await tween(c,{ang:1.6,lean:.2},90,'in');hurt(c,tg,dmgCalc(c,tg,.75,o))}
- if(sp==='burn'&&r){B.poison=Math.max(B.poison||0,3);B.fire=1;const[x,y]=hitPt(tg);for(let i=0;i<20;i++){const an=Math.random()*6.28,v=50+Math.random()*140;P.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v-120,l:0,m:.6+Math.random()*.4,c:pick(['255,150,50','255,90,40','255,210,90']),s:6,g:0})}}
- if(sp==='drain'&&r&&r.d>2){const h=Math.ceil(r.d/3);c.hp=Math.min(c.mhp,c.hp+h);pop(c,'+'+h,'#c9a0ff')}
- if(sp==='sweep')for(const e of others()){const[x,y]=hitPt(e);FX.push({k:'smash',t:T(),x,y,dir:1});hurt(c,e,dmgCalc(c,e,.6,o),'none')}
- if(sp==='chain'){const al=others();for(const e of al){FX.push({k:'bolt',t:T(),e});hurt(c,e,dmgCalc(c,e,.5,{pierce:1}),'none')}if(al.length)FX.push({k:'flash',t:T(),c:'200,190,255'})}
- if(sp==='cleave'){await wait(120);for(const e of others()){const[x,y]=hitPt(e);FX.push({k:'cut',t:T(),x,y,dir:1,c:wp.fc});hurt(c,e,dmgCalc(c,e,.7,o),'none')}}
+ if(sp==='twice'&&tg.hp>0){await tween(c,{ang:-1.4,lean:-.06},110,'out');await tween(c,{ang:1.6,lean:.2},90,'in');hurt(c,tg,dmgCalc(c,tg,.75,{...o,ab:1}))}
+ if(sp==='burn'&&r){B.poison=Math.max(B.poison||0,3);B.fire=1;B.pm=spM(c);const[x,y]=hitPt(tg);for(let i=0;i<20;i++){const an=Math.random()*6.28,v=50+Math.random()*140;P.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v-120,l:0,m:.6+Math.random()*.4,c:pick(['255,150,50','255,90,40','255,210,90']),s:6,g:0})}}
+ if(sp==='drain'&&r&&r.d>2){const h=Math.ceil(r.d/3*spM(c));c.hp=Math.min(c.mhp,c.hp+h);pop(c,'+'+h,'#c9a0ff')}
+ if(sp==='sweep')for(const e of others()){const[x,y]=hitPt(e);FX.push({k:'smash',t:T(),x,y,dir:1});hurt(c,e,dmgCalc(c,e,.6,{...o,ab:1}),'none')}
+ if(sp==='chain'){const al=others();for(const e of al){FX.push({k:'bolt',t:T(),e});hurt(c,e,dmgCalc(c,e,.5,{pierce:1,ab:1}),'none')}if(al.length)FX.push({k:'flash',t:T(),c:'200,190,255'})}
+ if(sp==='cleave'){await wait(120);for(const e of others()){const[x,y]=hitPt(e);FX.push({k:'cut',t:T(),x,y,dir:1,c:wp.fc});hurt(c,e,dmgCalc(c,e,.7,{...o,ab:1}),'none')}}
  await wait(160);await back(c)}
 
 async function camStrike(tg){const c=G.cam,bl=!!B.blade;
@@ -1425,7 +1449,7 @@ async function foeAttack(w,tg){const s2=w.s,dx=tg.bx-w.bx,dy=tg.by-w.by;
  await tween(w,{ox:dx*.5,oy:dy*.5,lean:-.06},340,'io');
  if(s2==='gob'||s2==='bouncer'){A3(w,'punch',300);await tween(w,{ox:w.ox+10,lean:.06,ang:-.7},140,'out');await tween(w,{ox:dx*.6,oy:dy*.6,lean:-.12,ang:1.55},100,'in');return}
  A3(w,'attack',440);await tween(w,{lean:.12,ox:w.ox+14,sq:.06,ang:-2.5},280,'out');await tween(w,{ox:dx*.56,lean:-.16,sq:-.03,ang:1.2},120,'in');tween(w,{lean:-.22,ang:1.6},160,'out')}
-function dmgCalc(a,b,mult=1,o={}){if(Math.random()<.08)return 0;if(b===G.cam&&hasK('trainers')&&Math.random()<.12)return 0;let d=Math.max(1,a.a+rr(-1,2)-(o.pierce?0:b.d))*mult;if(!a.enemy&&(b.show||b.boss)&&hasK('photo'))d*=1.25;const cr=Math.random()<((G.perk.luck||o.crit)&&!a.enemy?.24:.08);if(cr)d*=2;
+function dmgCalc(a,b,mult=1,o={}){if(Math.random()<.08)return 0;if(b===G.cam&&hasK('trainers')&&Math.random()<.12)return 0;let d=Math.max(1,a.a+rr(-1,2)-(o.pierce?0:b.d))*mult;if(!a.enemy&&(b.show||b.boss)&&hasK('photo'))d*=1.25;const cr=Math.random()<critCh(a,o);if(cr)d*=2;if(!a.enemy&&(o.ab||(cr&&o.crit)))d*=spM(a);
  if(a.enemy&&B.shaken)d*=.7;if(!a.enemy&&B.howl)d*=1.3;if(b===G.tom&&B.beast)d*=.5;else if(!b.enemy&&B.howl)d*=.8;if(a===G.tom&&B.beast)d*=2.2;if(!a.enemy&&a===G.cam&&B.blade)d*=2;if(b.def)d*=.5;if(a===G.cam&&B.rage)d*=1.4;if(a===G.tom&&B.bone)d*=1.5;if(b===G.cam&&hasK('umbrella'))d=Math.max(1,d-2);return{d:Math.max(1,Math.round(d)),cr}}
 function hurt(a,b,r,fk){if(!r){pop(b,'miss','#a3adbf');say(`${a.name} misses ${b.name}.`,'dim');return}
  b.hp-=r.d;b.fl=performance.now();if(b===G.cam&&b.hp<=0&&hasK('medal')&&!G.medalUsed){G.medalUsed=1;b.hp=1;pop(b,'Lucky medal!','#ffd34d',true);say('The lucky medal glints. Cam staggers, but stays on his feet!','good')}{const kd=b.enemy?1:-1;const k2=fk||fxOf(a);if(k2!=='none'){const[hx,hy]=hitPt(b);FX.push({k:k2,t:performance.now(),x:hx,y:hy,dir:kd})}if(k2==='splat'||k2==='peck'){const[hx,hy]=hitPt(b);for(let i=0;i<14;i++){const an=Math.random()*6.28,v=60+Math.random()*160;P.push({x:hx,y:hy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-90,l:0,m:.5+Math.random()*.3,c:k2==='splat'?'120,230,80':'190,190,200',s:k2==='splat'?6:4,g:1})}}b.rkv=(b.rkv||0)+kd*(r.cr?9:6)*(b.boss?.6:1)}sparks(b,r.cr);pop(b,String(r.d),r.cr?'#ffd34d':b.enemy?'#ffffff':'#ff8a9a',r.cr);
@@ -1447,9 +1471,9 @@ async function doAct(w,cmd){const now=()=>performance.now();
  if(cmd.t==='guard'){w.guard=1;w.def=1;tween(w,{sq:.14,ox:18},260);FX.push({k:'ring',t:now(),e:w,c:'209,154,94'});say('Thomas plants his paws in front of Cam.','dim');await wait(350);return}
  if(cmd.t==='tpow'){const q=TPOW.find(x=>x.id===cmd.p),t=G.tom,T=()=>performance.now();B.cd[q.id]=q.id==='beast'?99:q.cd;FX.push({k:'title',t:T(),s:q.n+'!',c:'#ffb86a'});
   if(q.id==='howl'){A3(t,'howl',1000);B.howl=3;t.bark=1;await tween(t,{sq:.1},150);tween(t,{sq:-.12,oy:-16,lean:-.3},200);FX.push({k:'wave',t:T(),e:t});setTimeout(()=>FX.push({k:'wave',t:performance.now(),e:t}),200);pop(t,'AWOOOO!','#ffd08a',true);FX.push({k:'ring',t:T(),e:G.cam,c:'255,200,90'});FX.push({k:'ring',t:T(),e:t,c:'255,200,90'});await wait(700);t.bark=0;await tween(t,{sq:0,oy:0,lean:0},220);say('Thomas lets out a mighty howl. Cam and Thomas feel unstoppable!','good');return}
-  if(q.id==='fart'){A3(t,'fart',800);B.poison=3;B.fire=0;await tween(t,{lean:.25,sq:.12},200);const[x,y]=pos(t);for(let i=0;i<46;i++){const an=Math.random()*1.2-.6,v=120+Math.random()*260;P.push({x:x-30,y:y-30,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.4-20,l:0,m:1.2+Math.random()*.6,c:pick(['140,220,60','170,200,70','110,180,50']),s:14+Math.random()*16,g:0})}FX.push({k:'shake',t:T()});pop(t,'PFFFRRT','#a8ff60',true);
-   await wait(500);const pd=3+G.depth*2;for(const e of alive()){tween(e,{lean:-.2,ox:20},160).then(()=>tween(e,{lean:0,ox:0},300));hurt(t,e,{d:pd,cr:false},'none')}await tween(t,{lean:0,sq:0},200);say('Every crook is poisoned for 3 rounds.','good');return}
-  if(q.id==='zoom'){const al=alive();for(const e of al){const[hx]=hitPt(e);await tween(t,{ox:e.bx-t.bx-20,oy:e.by-t.by,sq:-.12,lean:.2},140,'in');FX.push({k:'smash',t:T(),...(([x,y])=>({x,y}))(hitPt(e)),dir:1});FX.push({k:'shake',t:T()});hurt(t,e,dmgCalc(t,e,1.8,{pierce:1}),'none')}
+  if(q.id==='fart'){A3(t,'fart',800);B.poison=3;B.fire=0;B.pm=spM(t);await tween(t,{lean:.25,sq:.12},200);const[x,y]=pos(t);for(let i=0;i<46;i++){const an=Math.random()*1.2-.6,v=120+Math.random()*260;P.push({x:x-30,y:y-30,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.4-20,l:0,m:1.2+Math.random()*.6,c:pick(['140,220,60','170,200,70','110,180,50']),s:14+Math.random()*16,g:0})}FX.push({k:'shake',t:T()});pop(t,'PFFFRRT','#a8ff60',true);
+   await wait(500);const pd=Math.round((3+G.depth*2)*spM(t));for(const e of alive()){tween(e,{lean:-.2,ox:20},160).then(()=>tween(e,{lean:0,ox:0},300));hurt(t,e,{d:pd,cr:false},'none')}await tween(t,{lean:0,sq:0},200);say('Every crook is poisoned for 3 rounds.','good');return}
+  if(q.id==='zoom'){const al=alive();for(const e of al){const[hx]=hitPt(e);await tween(t,{ox:e.bx-t.bx-20,oy:e.by-t.by,sq:-.12,lean:.2},140,'in');FX.push({k:'smash',t:T(),...(([x,y])=>({x,y}))(hitPt(e)),dir:1});FX.push({k:'shake',t:T()});hurt(t,e,dmgCalc(t,e,1.8,{pierce:1,ab:1}),'none')}
    await tween(t,{ox:t.ox+60,oy:t.oy-40,lean:1},160,'out');const sd=Math.max(1,Math.round(t.mhp*.12));t.hp-=sd;pop(t,String(sd),'#ff8a9a');say(`Thomas crashes into a bin. Ouch (-${sd}).`,'dim');await back(t);if(t.hp<=0){t.hp=1}return}
   if(q.id==='beast'){B.beast=3;FX.push({k:'flash',t:T(),c:'255,120,60'});FX.push({k:'shake',t:T()});setTimeout(()=>FX.push({k:'shake',t:performance.now()}),200);await tween(t,{sq:.2},200);await tween(t,{big:1,sq:-.1,oy:-20},500,'back');await tween(t,{oy:0,sq:0},200);pop(t,'BEAST MODE','#ff7a4a',true);say('Thomas swells into a huge, muscly beast of a bulldog! He attacks on his own for 3 rounds.','lvl');await wait(400);return}}
  if(cmd.t==='bark'){A3(w,'bark',800);B.shaken=2;w.bark=1;setTimeout(()=>w.bark=0,700);await tween(w,{sq:.12,lean:.1},150);tween(w,{sq:-.1,lean:-.22,oy:-12},120);FX.push({k:'wave',t:now(),e:w});pop(w,'WOOF!','#ffd08a',true);FX.push({k:'shake',t:now()});for(const e of alive())tween(e,{lean:-.18,ox:26},140).then(()=>tween(e,{lean:0,ox:0},300));setTimeout(()=>tween(w,{sq:0,lean:0,oy:0},220),450);say('Thomas lets out a thunderous WOOF. The crooks flinch.','good');await wait(500);return}
@@ -1492,10 +1516,55 @@ function finishBattle(won){const c=G.cam,t=G.tom,kind=B.kind;t.big=0;$('bui').hi
  const fin=()=>{B=null;msg(kind==='boss'?'Case closed':'Fight won',`+${xp} XP and +${tg} Tings.${drop}${gear}${c.lvl>lv0?` Cam reached level ${c.lvl}!`:''}`,kind==='rival'?RIV[G.depth].s:kind==='showdown'?bs2||'orc':kind==='boss'?'boss':'gob',after)};
  const post=kind==='rival'?RIV[G.depth].post:kind==='showdown'&&STORY.bosses[G.depth]?STORY.bosses[G.depth].post:null;if(post)talk(post).then(fin);else fin()}
 function gainXp(n){const c=G.cam,t=G.tom;if(hasK('badge'))n=Math.round(n*1.2);c.xp+=n;
- while(c.xp>=need(c.lvl)){c.xp-=need(c.lvl);c.lvl++;c.mhp+=7;c.hp=c.mhp;c.ba++;if(c.lvl%2)c.bd++;t.mhp+=5;t.a++;if(c.lvl%3===0)t.d++;t.hp=t.mhp;equip();say(`Level up! Cam reaches level ${c.lvl}, and Thomas grows bolder too.`,'lvl');const nu=TPOW.find(q=>q.lv===c.lvl);if(nu)say(`Thomas learned a new power: ${nu.n}! ${nu.d}.`,'lvl')}}
+ while(c.xp>=need(c.lvl)){c.xp-=need(c.lvl);c.lvl++;c.mhp+=7;c.hp=c.mhp;c.ba++;if(c.lvl%2)c.bd++;t.mhp+=5;t.a++;if(c.lvl%3===0)t.d++;if(c.lvl%2===0){c.lck++;t.spc++}else c.spc++;if(c.lvl%3===0)t.lck++;t.hp=t.mhp;equip();say(`Level up! Cam reaches level ${c.lvl}, and Thomas grows bolder too.`,'lvl');const nu=TPOW.find(q=>q.lv===c.lvl);if(nu)say(`Thomas learned a new power: ${nu.n}! ${nu.d}.`,'lvl')}}
 function nextDistrict(){const was=age();G.depth++;G.maxD=Math.max(G.maxD,G.depth);newDistrict();
  if(age()!==was){const c=G.cam,t=G.tom;c.mhp+=4;c.hp=c.mhp;t.mhp+=4;t.hp=t.mhp;say(age()===1?'Years pass on the beat. Cam shoots up into a lanky teenager and Little T loses his puppy wobble. (+4 max health each)':'Cam is a man now, beard and all, and Thomas is a broad-chested bulldog in his prime. (+4 max health each)','lvl')}
  say(G.depth===LAST?'District 8. The Kingpin wants the necklace for himself, and his warehouse is close.':`You ride the subway to district ${G.depth}.`,G.depth===LAST?'bad':'lvl');mode='story';talk(STORY.lauren[G.depth]).then(showBoons)}
+// ---------- Luck, Special and the character screen ----------
+// Luck: each point adds 1% critical hit chance (on top of a 5% base). Crit weapons add 16% more.
+// Special: each point makes weapon abilities (and Thomas's powers) hit 6% harder.
+const critCh=(a,o={})=>a.enemy?.08:Math.min(.6,.05+.01*(a.lck||0)+(o.crit?.16:0));
+const spM=a=>1+.06*((a&&a.spc)||0);
+const frzCh=()=>Math.min(.7,.4+.01*(G.cam.spc||0));
+const SPECIAL_NOTE={bounce:'the ricochet hit',twice:'the second strike',spark:'Black Spark hits',sweep:'the sweep on other crooks',chain:'the lightning arcs',pierce:'the defence-piercing blast',drain:'the healing and the hit',crit:'critical hits',all:'every crook hit',cleave:'the follow-up slashes',burn:'the burn damage',freeze:'the freeze chance and hit'};
+const TOM_KEYS=['ball','collar','bandana','card'];
+let CS=null;
+function statRow(n,v,d,cls=''){return`<div class="csr ${cls}"><span class="csn">${n}</span><b>${v}</b><em>${d}</em></div>`}
+function openChar(id){if(!G)return;if(DLG)return;CS={id,back:CS?CS.back:document.activeElement};const c=G.cam,t=G.tom,ag=age(),cam=id==='cam',e=cam?c:t,el=$('cs');
+ const pct=x=>Math.round(x*100)+'%',sp=Math.round((spM(e)-1)*100);
+ const stats=cam?
+  statRow('Health',`${Math.max(0,c.hp)} / ${c.mhp}`,'Knocked out at 0, and the run ends')+
+  statRow('Attack',c.a,`${c.ba} base + ${c.wpn.b} from the ${c.wpn.n.toLowerCase()}`)+
+  statRow('Defence',c.d,`${c.bd} base + ${c.arm.b} from the ${c.arm.n.toLowerCase()}`)+
+  statRow('Speed',c.spd||10,'Higher speed acts sooner in a fight')+
+  statRow('Luck',c.lck,`${pct(critCh(c,wopt()))} critical hit chance${c.wpn.sp==='crit'?', with the weapon\'s bonus':''}`,'lk')+
+  statRow('Special',c.spc,c.wpn.sp?`Weapon ability hits ${sp}% harder`:`+${sp}% to weapon abilities. Bare fists have none`,'sp')
+ :statRow('Health',t.ko?'Knocked out':`${Math.max(0,t.hp)} / ${t.mhp}`,'Gets back up after the fight')+
+  statRow('Attack',t.a,'Bite damage')+
+  statRow('Defence',t.d,'Takes less from every hit')+
+  statRow('Speed',t.spd||13,'Higher speed acts sooner in a fight')+
+  statRow('Luck',t.lck,`${pct(critCh(t))} critical hit chance`,'lk')+
+  statRow('Special',t.spc,`Toxic Fart and Zoomy Crash hit ${sp}% harder`,'sp');
+ const kk=(G.keys||[]).filter(k=>cam?!TOM_KEYS.includes(k):TOM_KEYS.includes(k));
+ const keyHtml=kk.length?kk.map(k=>`<div class="csi">${kicon(k)}<span><b>${KEY[k].n}</b><em>${KEY[k].d}</em></span></div>`).join(''):`<p class="empty">${cam?'No key items yet.':'Nothing for Thomas yet. Some key items are just for him.'}</p>`;
+ let gear;
+ if(cam){const w=c.wpn,ks=ORDER.filter(k=>c.inv.includes(k));
+  gear=`<h4>Weapon</h4><div class="csw"><b>${w.n}</b><span class="pl">+${w.b} attack</span><em>${w.sd}${w.sp?`. Special boosts ${SPECIAL_NOTE[w.sp]||'its ability'} by ${sp}%`:''}</em></div>
+  <h4>Armour</h4><div class="csw"><b>${c.arm.n}</b><span class="pl">+${c.arm.b} defence</span></div>
+  <h4>Key items</h4>${keyHtml}
+  <h4>Pack</h4><p class="cspk">${ks.length?ks.map(k=>`${ITEM[k].n} ×${c.inv.filter(x=>x===k).length}`).join(' · '):'Empty'}</p>`}
+ else gear=`<h4>Powers</h4>${TPOW.map(q=>{const on=c.lvl>=q.lv,b=(q.id==='fart'||q.id==='zoom')&&on;return`<div class="csw ${on?'':'lock'}"><b>${q.n}</b><span class="pl">${on?(b?`+${sp}% from Special`:'Ready'):'Level '+q.lv}</span><em>${q.d}</em></div>`}).join('')}
+  <h4>Gear</h4>${keyHtml}`;
+ el.innerHTML=`<div class="csb"><div class="cst" role="tablist"><button role="tab" data-c="cam" aria-selected="${cam}">Cam</button><button role="tab" data-c="tom" aria-selected="${!cam}">Thomas</button></div><button class="csx" aria-label="Close character screen">✕</button>
+  <div class="csg"><div class="csp"><canvas class="hero ${cam?'':'low'}" aria-hidden="true"></canvas><h2 id="csH">${cam?'Cam':'Thomas'}</h2><p>${cam?`Level ${c.lvl} · ${AGE[ag][0]}`:`Little T · ${AGE[ag][1]}`}</p>
+   <div class="bar ${cam?'':'t'}"><i style="width:${Math.max(0,e.hp/e.mhp*100)}%"></i><b>${e.ko?'Knocked out':Math.max(0,e.hp)+' / '+e.mhp}</b></div>${cam?`<div class="bar x"><i style="width:${c.xp/need(c.lvl)*100}%"></i></div><small>${c.xp} / ${need(c.lvl)} XP to level ${c.lvl+1}</small>`:`<small>Levels up with Cam</small>`}</div>
+  <div class="css"><h4>Stats</h4>${stats}</div><div class="cse">${gear}</div></div></div>`;
+ hero(el.querySelector('canvas'),(cam?'cam':'tom')+ag);
+ el.querySelectorAll('.cst button').forEach(b=>b.onclick=()=>openChar(b.dataset.c));el.querySelector('.csx').onclick=closeChar;
+ el.onclick=ev=>{if(ev.target===el)closeChar()};
+ el.hidden=false;el.querySelector(`.cst button[data-c="${id}"]`).focus({preventScroll:true})}
+function closeChar(){const el=$('cs');if(el.hidden)return;el.hidden=true;const b=CS&&CS.back;CS=null;if(b&&b.focus&&document.contains(b))b.focus({preventScroll:true})}
+
 // ---------- Lauren, shop, overlays ----------
 function showBoons(){const opts=laurenOffer();
  G.offer=opts;const o=$('ov');o.hidden=false;
@@ -1520,7 +1589,9 @@ function makeStock(){const d=G.depth,c=G.cam,s=[
  {n:'Fizzy cola',d:'Cam hits 40% harder for 3 rounds',p:14+d*3,f:()=>c.inv.push('cola')},
  {n:'Giant bone',d:'Thomas hits 50% harder for 3 rounds',p:12+d*3,f:()=>c.inv.push('bone')},
  {n:'Bag of marbles',d:'Crooks may slip and lose a turn',p:16+d*3,f:()=>c.inv.push('marbles')},
- {n:'Protein bar',d:'Cam +1 defence',p:34+d*5,once:1,f:()=>{c.bd++;equip()}}];
+ {n:'Protein bar',d:'Cam +1 defence',p:34+d*5,once:1,f:()=>{c.bd++;equip()}},
+ {n:'Four-leaf clover',d:'Cam +2 luck',p:26+d*4,once:1,f:()=>{c.lck+=2}},
+ {n:'Comic book',d:'Cam +2 special',p:26+d*4,once:1,f:()=>{c.spc+=2}}];
  const at=ARM.indexOf(c.arm)+1;
  if(at<ARM.length)s.push({n:ARM[at].n,d:`Armour, +${ARM[at].b} defence`,p:at*40,once:1,gear:'arm',i:at});
  return[s[0]].concat(s.slice(1).sort(()=>Math.random()-.5).slice(0,6))}
@@ -1548,10 +1619,10 @@ function renderLog(){$('log').innerHTML=G.log.slice(-9).reverse().map(l=>`<li cl
 function ui(){if(!G)return;const c=G.cam,t=G.tom,ag=age();
  $('clvl').textContent=`Level ${c.lvl}, ${AGE[ag][0]}`;$('tage').textContent=`Little T, ${AGE[ag][1]}`;portrait('pcam','cam'+ag);portrait('ptom','tom'+ag);
  $('chp').style.width=Math.max(0,c.hp/c.mhp*100)+'%';$('chpt').textContent=`${Math.max(0,c.hp)} / ${c.mhp}`;$('cxp').style.width=c.xp/need(c.lvl)*100+'%';
- $('cst').textContent=`Atk ${c.a} · Def ${c.d} · ${c.wpn.n}, ${c.arm.n}`;
- $('thp').style.width=Math.max(0,t.hp/t.mhp*100)+'%';$('thpt').textContent=t.ko?'Knocked out':`${Math.max(0,t.hp)} / ${t.mhp}`;$('tst').textContent=`Atk ${t.a} · Def ${t.d}`+(tpUnl().length?` · ${tpUnl().map(q=>q.n).join(', ')}`:'');$('tomCard').classList.toggle('ko',!!t.ko);
+ $('cst').textContent=`Atk ${c.a} · Def ${c.d} · Luck ${c.lck} · Spc ${c.spc}`;
+ $('thp').style.width=Math.max(0,t.hp/t.mhp*100)+'%';$('thpt').textContent=t.ko?'Knocked out':`${Math.max(0,t.hp)} / ${t.mhp}`;$('tst').textContent=`Atk ${t.a} · Def ${t.d} · Luck ${t.lck} · Spc ${t.spc}`;$('tomCard').classList.toggle('ko',!!t.ko);
  {const kk=G.keys||[],el=$('kit');if(el)el.innerHTML=kk.length?kk.map(k=>`<div>${kicon(k)}<span><b>${KEY[k].n}</b><em>${KEY[k].d}</em></span></div>`).join(''):'<p class="empty">None yet. Explore Port Ellis to find them.</p>'}$('meta').innerHTML=`<span>District <b>${G.depth}</b> of ${LAST}</span><span class="g">Tings <b>${G.gold}</b></span><span>Crooks stopped <b>${G.kills}</b></span>`;
- $('pw').innerHTML=`<div><span><b>${c.wpn.n}</b> · ${c.wpn.sd}</span><span>+${c.wpn.b}</span></div><p class="hint" style="margin:.3em 0 0">New weapons come from Officer Lauren between districts.</p>`;
+ $('pw').innerHTML=`<div><span><b>${c.wpn.n}</b> · ${c.wpn.sd}</span><span>+${c.wpn.b}</span></div><div><span><b>${c.arm.n}</b> · armour</span><span>+${c.arm.b}</span></div><p class="hint" style="margin:.3em 0 0">New weapons come from Officer Lauren between districts.</p>`;
  const ks=ORDER.filter(k=>c.inv.includes(k));
  $('inv').innerHTML=ks.length?ks.map(k=>`<button data-k="${k}" ${mode!=='map'||!(k==='potion'||k==='treat'||k==='medkit')?'disabled':''}><span>${ITEM[k].n} ×${c.inv.filter(x=>x===k).length}</span><em>${ITEM[k].d}</em></button>`).join(''):'<p class="empty">Nothing yet.</p>';
  renderLog()}
@@ -1763,6 +1834,8 @@ const D3=window.W3D&&W3D.on;
  cx.restore()}
 // ---------- input ----------
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(!$('cs').hidden){if(k==='escape'||k==='c'){e.preventDefault();closeChar()}else if(k==='arrowleft'||k==='arrowright'){e.preventDefault();openChar(CS&&CS.id==='cam'?'tom':'cam')}return}
+ if((k==='enter'||k===' ')&&(document.activeElement===$('camCard')||document.activeElement===$('tomCard'))){e.preventDefault();openChar(document.activeElement.id==='camCard'?'cam':'tom');return}
  if(DLG){if(k==='escape'){e.preventDefault();DLG.skip()}else if(k===' '||k==='enter'){e.preventDefault();DLG.next()}return}
  if(!$('ov').hidden){if(G&&G.offer){if(/^[123]$/.test(e.key)){e.preventDefault();takeBoon(+e.key-1)}return}
   {const bs=$('ov').querySelectorAll('.encb button:not(:disabled)');if(bs.length){if(/^[12]$/.test(e.key)&&bs[+e.key-1]){e.preventDefault();bs[+e.key-1].click()}return}}
@@ -1770,9 +1843,12 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=
  if(mode==='map'&&/^[12]$/.test(e.key)){go(G.route.step,+e.key-1);return}
  if(mode==='battle'&&B&&!B.busy&&B.items){if(/^[1-9]$/.test(e.key)){const it=B.items[+e.key-1];if(it&&!it.dis){e.preventDefault();it.f()}}else if(k==='escape'||k==='backspace'){const bk=B.items.find(i=>i.l==='Back');if(bk){e.preventDefault();bk.f()}}
   else if(k==='arrowdown'||k==='arrowup'){const bs=[...$('cmd').querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement);if(bs.length){e.preventDefault();bs[(i+(k==='arrowdown'?1:-1)+bs.length)%bs.length].focus()}}}});
-cv.addEventListener('pointerdown',e=>{if(mode!=='battle'||!B||B.busy||B.menu!=='target')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+cv.addEventListener('pointerdown',e=>{if(!G||DLG||!started)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+ if(!(mode==='battle'&&B&&!B.busy&&B.menu==='target')){const h=[G.cam,G.tom].find(m=>m.hit&&x>=m.hit.x0&&x<=m.hit.x1&&y>=m.hit.y0&&y<=m.hit.y1);if(h)openChar(h.id);return}
  const t=alive().find(m=>m.hit&&x>=m.hit.x0&&x<=m.hit.x1&&y>=m.hit.y0&&y<=m.hit.y1);if(t)pickTarget(t)});
 $('inv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)useOnMap(b.dataset.k)});
+$('camCard').addEventListener('click',()=>openChar('cam'));$('tomCard').addEventListener('click',()=>openChar('tom'));
+$('plist').addEventListener('click',e=>{const r=e.target.closest('.pr2');if(!r)return;const i=[...$('plist').querySelectorAll('.pr2')].indexOf(r);if(i===0)openChar('cam');else if(i===1)openChar('tom')});
 function fit(){const S=Math.min(2.5,Math.max(1,(cv.clientWidth||W)*(devicePixelRatio||1)/W));cv.width=Math.round(W*S);cv.height=Math.round(H*S);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);if(window.W3D&&W3D.on)W3D.resize(cv.clientWidth||W,cv.clientHeight||H,Math.min(devicePixelRatio||1,LOWQ?1:1.6))}
 const LOWQ=(innerWidth<760)||/Mobi|Android/i.test(navigator.userAgent);
 function init3D(){if(!window.W3D)return Promise.resolve();return W3D.init($('gl3'),{low:LOWQ}).then(()=>{fit();for(const k of['cam0','cam1','cam2','tom0','tom1','tom2','lauren','keeper','rat','bat','slime','gob','skel','orc','wraith','troll','doc','ivan','boss']){const o=SP[k];if(!o)continue;try{const c=W3D.snapshot(k,o.width,o.height);const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let top=0;f:for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]>40){top=y;break f}const w=document.createElement('canvas');w.width=c.width;w.height=c.height;const wg=w.getContext('2d');wg.drawImage(c,0,0);wg.globalCompositeOperation='source-in';wg.fillStyle='#fff';wg.fillRect(0,0,c.width,c.height);c.white=w;c.kind=o.kind;c.top=top/c.height;SP[k]=c}catch(err){console.warn('portrait',k,err)}}W3D.snapDone();if(G)W3D.setDistrict(G.depth)}).catch(err=>{console.warn('3D unavailable, using 2D art',err);if(window.W3D)W3D.on=false})}
