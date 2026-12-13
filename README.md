@@ -19,6 +19,7 @@ Each district has a route map. Choose where to go next:
 - **Corner shop**: spend Tings at Uncle Dev's.
 - **Late café**: heal up.
 - **Dark alley**: who knows?
+- **Rival**: an optional, tougher fight. Each district has one, and beating them always drops a key item.
 - **Gang boss**: the district showdown.
 - **The Kingpin**: the final fight.
 
@@ -34,7 +35,7 @@ Between stops you'll sometimes run into a random encounter: a short scene with t
 
 After each district, Officer Lauren offers three upgrades. Pick one. Each upgrade rolls a tier: Common, Uncommon, Rare or Epic. Higher tiers are bigger boosts, or better weapons.
 
-- **Weapons** replace whatever Cam is holding. They range from the Star Shield and Steel Claws up to the Split-Soul Katana and Cosmic Gauntlet, and each has its own trick, like ricocheting, striking twice or hitting every crook.
+- **Weapons** replace whatever Cam is holding. There are lots to find, from the Star Shield and Steel Claws up to the Split-Soul Katana and Cosmic Gauntlet, and each has its own trick, like ricocheting, striking twice or hitting every crook.
 - **Boosts** permanently raise attack, defence or health for both Cam and Thomas.
 
 ## Battle commands
