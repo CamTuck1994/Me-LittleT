@@ -5,9 +5,13 @@
   Base models (small, medium, large and feminine) and animations (idle, run, attack, punch, shoot, death, jump, crouch, kick).
   The skins for Cam, Lauren, Uncle Dev and every crook were repainted for this game.
 
+## City
+- **City Builder Bits** by Kay Lousberg / KayKit (https://kaylousberg.com), licence CC0 1.0.
+  Buildings, cars (including the police car), streetlights, bins, dumpster, hydrant, bench, boxes and bushes.
+
 ## Engine
 - **three.js** (https://threejs.org), MIT licence. Copyright © 2010-2024 three.js authors.
-  It is bundled inside index.html, together with GLTFLoader, SkeletonUtils, EffectComposer, UnrealBloomPass and Reflector.
+  It is bundled inside index.html, together with GLTFLoader, SkeletonUtils, EffectComposer, UnrealBloomPass, BokehPass, RoundedBoxGeometry and Reflector.
 
 ## Everything else
 Thomas the bulldog, the rats, pigeons and sludge, the weapons, the city street, the story and all game code are original to this project.

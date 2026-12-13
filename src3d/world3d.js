@@ -7,6 +7,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import mMedium from './models/character-medium.glb';
 import mSmall from './models/character-small.glb';
@@ -35,6 +36,29 @@ import sIvan from './skins/f_ivan.png';
 import sBoss from './skins/f_boss.png';
 import sKeeper from './skins/f_keeper.png';
 
+import c_building_A_withoutBase from './city/building_A_withoutBase.glb';
+import c_building_B_withoutBase from './city/building_B_withoutBase.glb';
+import c_building_C_withoutBase from './city/building_C_withoutBase.glb';
+import c_building_D_withoutBase from './city/building_D_withoutBase.glb';
+import c_building_E_withoutBase from './city/building_E_withoutBase.glb';
+import c_building_F_withoutBase from './city/building_F_withoutBase.glb';
+import c_building_G_withoutBase from './city/building_G_withoutBase.glb';
+import c_building_H_withoutBase from './city/building_H_withoutBase.glb';
+import c_car_police from './city/car_police.glb';
+import c_car_taxi from './city/car_taxi.glb';
+import c_car_sedan from './city/car_sedan.glb';
+import c_car_hatchback from './city/car_hatchback.glb';
+import c_car_stationwagon from './city/car_stationwagon.glb';
+import c_dumpster from './city/dumpster.glb';
+import c_firehydrant from './city/firehydrant.glb';
+import c_bench from './city/bench.glb';
+import c_trash_A from './city/trash_A.glb';
+import c_trash_B from './city/trash_B.glb';
+import c_streetlight from './city/streetlight.glb';
+import c_trafficlight_A from './city/trafficlight_A.glb';
+import c_box_A from './city/box_A.glb';
+import c_bush from './city/bush.glb';
+const CITY={building_A_withoutBase:c_building_A_withoutBase,building_B_withoutBase:c_building_B_withoutBase,building_C_withoutBase:c_building_C_withoutBase,building_D_withoutBase:c_building_D_withoutBase,building_E_withoutBase:c_building_E_withoutBase,building_F_withoutBase:c_building_F_withoutBase,building_G_withoutBase:c_building_G_withoutBase,building_H_withoutBase:c_building_H_withoutBase,car_police:c_car_police,car_taxi:c_car_taxi,car_sedan:c_car_sedan,car_hatchback:c_car_hatchback,car_stationwagon:c_car_stationwagon,dumpster:c_dumpster,firehydrant:c_firehydrant,bench:c_bench,trash_A:c_trash_A,trash_B:c_trash_B,streetlight:c_streetlight,trafficlight_A:c_trafficlight_A,box_A:c_box_A,bush:c_bush};
 const MODELS={medium:mMedium,small:mSmall,large:mLarge,fem:mFem};
 const ANIMS={idle:aIdle,run:aRun,attack:aAttack,punch:aPunch,shoot:aShoot,death:aDeath,jump:aJump,crouch:aCrouch,kick:aKick};
 const SKINS={cam0:sCam0,cam1:sCam1,cam2:sCam2,lauren:sLauren,gob:sGob,skel:sSkel,orc:sOrc,wraith:sWraith,troll:sTroll,doc:sDoc,ivan:sIvan,boss:sBoss,keeper:sKeeper};
@@ -59,8 +83,9 @@ const DOGS=[.5,.62,.74],DOGHEAD=[1.25,1.1,1];
 
 let R,S,cam,comp,bloom,TL,GL=new GLTFLoader(),on=false;
 const gltf={},clips={},texs={};
-const toonGrad=(()=>{const d=new Uint8Array([70,140,200,255]);const t=new THREE.DataTexture(d,4,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
-const toon=o=>new THREE.MeshToonMaterial(Object.assign({gradientMap:toonGrad},o));
+const toonGrad=(()=>{const d=new Uint8Array([60,105,150,200,240,255]);const t=new THREE.DataTexture(d,6,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const RIM={value:new THREE.Color(0x8aa0e0)};
+const toon=o=>{const m=new THREE.MeshToonMaterial(Object.assign({gradientMap:toonGrad},o));m.onBeforeCompile=sh=>{sh.uniforms.rimCol=RIM;sh.fragmentShader='uniform vec3 rimCol;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','{vec3 vv=normalize(vViewPosition);float rim=pow(1.0-clamp(dot(normalize(normal),vv),0.0,1.0),2.6);outgoingLight+=rimCol*rim*0.28;}\n#include <opaque_fragment>')};return m};
 const OLM=()=>new THREE.MeshBasicMaterial({color:0x0a0810,side:THREE.BackSide});
 const camBase=new THREE.Vector3(0.6,3.7,17.5),camLook=new THREE.Vector3(0.6,1.9,0);
 let fogCol=new THREE.Color(0x241a3a),signMats=[],neonLights=[],skyTex,skyCtx;
@@ -75,37 +100,48 @@ function signTex(text,col){const c=document.createElement('canvas');c.width=512;
 const SIGNS=['NOODLES','24/7','ARCADE','KEBAB','LAUNDRY','PIZZA','CAFE','PAWN','BARBER','CHIPPY','VIDEO','GYM'];
 const NEON=['#ff3d8a','#40e0ff','#ffd040','#7dff8a','#c070ff','#ff8040'];
 
+const cityG={};
+function prop(name,x,y,z,sc,ry=0,dark=1){const o=cityG[name].scene.clone(true);o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(dark!==1){m.material=m.material.clone();m.material.color.multiplyScalar(dark)}}});o.position.set(x,y,z);o.scale.setScalar(sc);o.rotation.y=ry;S.add(o);return o}
+function bbox(name){return new THREE.Box3().setFromObject(cityG[name].scene)}
 function buildStreet(lowQ){
- S.fog=new THREE.FogExp2(0x241a3a,0.02);
+ S.fog=new THREE.FogExp2(0x241a3a,0.018);
  {const c=document.createElement('canvas');c.width=4;c.height=256;skyCtx=c.getContext('2d');skyTex=new THREE.CanvasTexture(c);skyTex.colorSpace=THREE.SRGBColorSpace;S.background=skyTex;sky('#0b0d24','#3a2a5e','#a8507a','#e08a6a')}
- const road=new THREE.Mesh(new THREE.PlaneGeometry(90,44),new THREE.MeshStandardMaterial({color:0x1a1c26,roughness:.34,metalness:.2,transparent:!lowQ,opacity:.9}));road.rotation.x=-Math.PI/2;road.receiveShadow=true;S.add(road);
- if(!lowQ){const refl=new Reflector(new THREE.PlaneGeometry(90,44),{textureWidth:256,textureHeight:144,color:0x30303e});refl.rotation.x=-Math.PI/2;refl.position.y=-0.01;S.add(refl)}
- const lm=new THREE.MeshStandardMaterial({color:0xd8b040,emissive:0x302408,roughness:.5,transparent:true,opacity:.85});
- for(let x=-34;x<34;x+=4){const m=new THREE.Mesh(new THREE.PlaneGeometry(2,.12),lm);m.rotation.x=-Math.PI/2;m.position.set(x,.005,4.6);S.add(m)}
- const pave=new THREE.Mesh(new THREE.BoxGeometry(90,.25,5),new THREE.MeshStandardMaterial({color:0x3a3c46,roughness:.6}));pave.position.set(0,.12,-5.5);pave.receiveShadow=true;S.add(pave);
- const curb=new THREE.Mesh(new THREE.BoxGeometry(90,.28,.25),new THREE.MeshStandardMaterial({color:0x6a6c76,roughness:.7}));curb.position.set(0,.14,-3);S.add(curb);
- let bx=-30,seed=7;
- while(bx<31){const w=4+((seed*37)%5),h=8+((seed*13)%10);seed++;const base=['#4a2e2a','#3a3f52','#5a3a30','#2e3446','#45383a'][seed%5];
-  const tex=winTex(seed*101,Math.round(w/1.1),Math.round(h/1.1),base);
-  const mat=new THREE.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.5,roughness:.85});
-  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,4),mat);b.position.set(bx+w/2,h/2,-10);b.receiveShadow=true;S.add(b);
-  const cn=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.35,4.3),new THREE.MeshStandardMaterial({color:0x22222a}));cn.position.set(bx+w/2,h,-10);S.add(cn);
-  const sf=new THREE.Mesh(new THREE.BoxGeometry(w*.8,2.2,.2),new THREE.MeshStandardMaterial({color:0x16161e,emissive:0x2a1a10,roughness:.3}));sf.position.set(bx+w/2,1.35,-7.95);S.add(sf);
-  const sm=new THREE.MeshBasicMaterial({toneMapped:false});sm.color.setScalar(2.2);const sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(3.4,w*.75),.85),sm);sign.position.set(bx+w/2,2.85,-7.85);S.add(sign);signMats.push(sm);
-  const pl=new THREE.PointLight(0xffffff,6,7,1.6);pl.position.set(bx+w/2,2.8,-7.2);if(Math.abs(bx)<16)S.add(pl);neonLights.push(pl);
-  bx+=w+.15}
- const sk=new THREE.MeshBasicMaterial({color:0x1e1a36});for(let i=0;i<34;i++){const w=3+((i*7)%5),h=10+((i*13)%18);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,2),sk);m.position.set(-52+i*3.2,h/2,-30);S.add(m)}
- const lamp=x=>{const g=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color:0x14141a,roughness:.5,metalness:.6});
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,6,10),mat);pole.position.y=3;g.add(pole);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.6,.1,.1),mat);arm.position.set(.7,5.9,0);g.add(arm);
-  const head=new THREE.Mesh(new THREE.BoxGeometry(.7,.18,.35),mat);head.position.set(1.4,5.8,0);g.add(head);const bm=new THREE.MeshBasicMaterial({color:0xffe0a0,toneMapped:false});bm.color.multiplyScalar(4);const bulb=new THREE.Mesh(new THREE.BoxGeometry(.6,.05,.28),bm);bulb.position.set(1.4,5.7,0);g.add(bulb);
-  const sp=new THREE.SpotLight(0xffd8a0,70,17,0.8,0.5,1.4);sp.position.set(1.4,5.6,0);sp.target.position.set(1.4,0,2.5);sp.castShadow=!lowQ;sp.shadow.mapSize.set(1024,1024);g.add(sp);g.add(sp.target);
-  g.position.set(x,0,-3.4);S.add(g)};
- lamp(-6);lamp(6.5);
- S.add(new THREE.HemisphereLight(0x8a90d0,0x201828,1.0));
- const moon=new THREE.DirectionalLight(0xb0c0ff,1.1);moon.position.set(-6,12,8);moon.castShadow=true;moon.shadow.mapSize.set(lowQ?1024:2048,lowQ?1024:2048);Object.assign(moon.shadow.camera,{left:-14,right:14,top:10,bottom:-6});S.add(moon);
- const key=new THREE.DirectionalLight(0xffe2c8,1.25);key.position.set(4,6,12);S.add(key);
- const n=lowQ?900:2200,pos=new Float32Array(n*6);for(let i=0;i<n;i++){const x=(Math.random()-.5)*40,y=Math.random()*14,z=-8+Math.random()*18;pos.set([x,y,z,x+.05,y-.45,z],i*6)}
- const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(pos,3));const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0x9ab0e0,transparent:true,opacity:.33}));rain.frustumCulled=false;S.add(rain);S.userData.rain=rain}
+ // city materials: lift windows a touch at night
+ for(const k in cityG)cityG[k].scene.traverse(m=>{if(m.isMesh&&m.material&&m.material.map&&!m.material.userData.lit){m.material.emissiveMap=m.material.map;m.material.emissive=new THREE.Color(0xffffff);m.material.emissiveIntensity=.045;m.material.roughness=.75;m.material.userData.lit=1}});
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(120,60),new THREE.MeshStandardMaterial({color:0x1c1e28,roughness:.3,metalness:.2,transparent:!lowQ,opacity:.88}));road.rotation.x=-Math.PI/2;road.position.z=4;road.receiveShadow=true;S.add(road);
+ if(!lowQ){const refl=new Reflector(new THREE.PlaneGeometry(120,60),{textureWidth:320,textureHeight:180,color:0x24242f});refl.rotation.x=-Math.PI/2;refl.position.set(0,-0.01,4);S.add(refl)}
+ const lm=new THREE.MeshStandardMaterial({color:0xd8c060,emissive:0x302408,roughness:.5,transparent:true,opacity:.8});
+ for(let x=-44;x<44;x+=5){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.16),lm);m.rotation.x=-Math.PI/2;m.position.set(x,.005,7.5);S.add(m)}
+ const pmat=new THREE.MeshStandardMaterial({color:0x4a4c58,roughness:.55});
+ const pave=new THREE.Mesh(new THREE.BoxGeometry(120,.3,9.6),pmat);pave.position.set(0,.15,-7.8);pave.receiveShadow=true;S.add(pave);
+ for(let x=-60;x<60;x+=2.2){const t=new THREE.Mesh(new THREE.BoxGeometry(.04,.01,9.6),new THREE.MeshBasicMaterial({color:0x2a2c34}));t.position.set(x,.305,-7.8);S.add(t)}
+ const curb=new THREE.Mesh(new THREE.BoxGeometry(120,.34,.35),new THREE.MeshStandardMaterial({color:0x7a7c86,roughness:.7}));curb.position.set(0,.17,-3);curb.receiveShadow=true;S.add(curb);
+ // buildings
+ const BL=['building_A_withoutBase','building_B_withoutBase','building_C_withoutBase','building_D_withoutBase','building_E_withoutBase','building_F_withoutBase','building_G_withoutBase','building_H_withoutBase'];
+ const SC=7.6;let bx=-46,seed=3;
+ while(bx<46){const n=BL[seed*5%BL.length];seed++;const bb=bbox(n),w=(bb.max.x-bb.min.x)*SC;const o=prop(n,bx+w/2-(bb.min.x+bb.max.x)/2*SC,.3,-12.5-bb.max.z*SC,SC);
+  const front=-12.52,h=(bb.max.y)*SC;
+  const sm=new THREE.MeshBasicMaterial({toneMapped:false,transparent:true});sm.color.setScalar(2.2);const sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(4.2,w*.6),1.05),sm);sign.position.set(bx+w/2,Math.min(h-1.5,5.3),front+.05);S.add(sign);signMats.push(sm);
+  const pl=new THREE.PointLight(0xffffff,16,11,1.5);pl.position.set(bx+w/2,5,-11);if(Math.abs(bx+w/2)<20)S.add(pl);neonLights.push(pl);
+  bx+=w+.2}
+ // distant city
+ for(let i=0;i<16;i++){const n=BL[(i*3)%BL.length];prop(n,-70+i*9.5,0,-46,15+((i*7)%4)*2.5,0,.35)}
+ // props on pavement + parked cars
+ const PS=9;
+ prop('dumpster',-15.5,.3,-10,PS,0);prop('trash_A',-12.6,.3,-4.4,PS*.9,.4);prop('trash_B',9.2,.3,-4.2,PS*.9,0);prop('firehydrant',3.2,.3,-3.9,PS*1.1);
+ prop('bench',13.5,.3,-10.5,PS);prop('box_A',-17.8,.3,-7.2,PS,.3);prop('box_A',-17.1,.3,-6.2,PS*.8,1.1);prop('bush',19,.3,-11,PS);prop('bush',-23,.3,-11,PS);
+ const sl=x=>{prop('streetlight',x,.3,-3.6,PS,Math.PI/2);const bm=new THREE.MeshBasicMaterial({color:0xffe0a0,toneMapped:false});bm.color.multiplyScalar(3);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),bm);bulb.position.set(x,8.3,-1.6);S.add(bulb);
+  const sp=new THREE.SpotLight(0xffc888,55,18,0.8,0.6,1.5);sp.position.set(x,8.1,-1.6);sp.target.position.set(x,0,1.5);sp.castShadow=!lowQ;sp.shadow.mapSize.set(1024,1024);S.add(sp);S.add(sp.target)};
+ sl(-7.5);sl(8.5);
+ prop('car_police',-20,0,-1.4,PS,Math.PI/2);prop('car_taxi',21,0,-1.5,PS,-Math.PI/2);prop('car_sedan',36,0,-1.5,PS,-Math.PI/2);prop('car_hatchback',-34,0,-1.5,PS,Math.PI/2);
+ // police lights
+ const pr=new THREE.PointLight(0xff2030,0,10,1.6),pb=new THREE.PointLight(0x2050ff,0,10,1.6);pr.position.set(-19.5,4,-1.4);pb.position.set(-20.5,4,-1.4);S.add(pr,pb);S.userData.police=[pr,pb];
+ S.add(new THREE.HemisphereLight(0x7a80c8,0x1a1424,.75));
+ const moon=new THREE.DirectionalLight(0xb0c0ff,1.0);moon.position.set(-6,14,8);moon.castShadow=true;moon.shadow.mapSize.set(lowQ?1024:2048,lowQ?1024:2048);Object.assign(moon.shadow.camera,{left:-24,right:24,top:14,bottom:-10});moon.shadow.bias=-.0005;S.add(moon);
+ const key=new THREE.DirectionalLight(0xffe2c8,1.3);key.position.set(4,6,14);S.add(key);
+ const rimL=new THREE.DirectionalLight(0x6a8cff,.9);rimL.position.set(0,14,-6);S.add(rimL);
+ const n=lowQ?900:2400,pos=new Float32Array(n*6);for(let i=0;i<n;i++){const x=(Math.random()-.5)*44,y=Math.random()*14,z=-8+Math.random()*20;pos.set([x,y,z,x+.05,y-.45,z],i*6)}
+ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(pos,3));const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0x9ab0e0,transparent:true,opacity:.3}));rain.frustumCulled=false;S.add(rain);S.userData.rain=rain}
 
 const DIST=[null,
  {sky:['#0b0d24','#3a2a5e','#a8507a','#e08a6a'],fog:0x241a3a},
@@ -288,6 +324,7 @@ function update(a,e,now,dt){const[x0,y0]=[e.bx+(e.ox||0),e.by];const gp=ground(x
 function frame(now,dt,list,shake){if(!on)return;const seen=new Set();
  for(const e of list){if(!e)continue;const a=actorFor(e);if(!a)continue;seen.add(e);a.root.visible=(e.al??1)>.02;update(a,e,now,dt)}
  for(const[e,a]of[...actors])if(!seen.has(e))kill(a);
+ if(S.userData.police){const f=Math.floor(now/180)%4;S.userData.police[0].intensity=f===0?30:0;S.userData.police[1].intensity=f===2?30:0}
  if(S.userData.rain){S.userData.rain.position.y=-((now/1000*22)%14)+7;S.userData.rain.position.x=((now/1000*1.5)%2)}
  cam.position.copy(camBase);if(shake>0){cam.position.x+=(Math.random()-.5)*shake*.012;cam.position.y+=(Math.random()-.5)*shake*.012}cam.lookAt(camLook);
  comp.render();cam.position.copy(camBase);cam.lookAt(camLook);cam.updateMatrixWorld()}
@@ -312,9 +349,10 @@ async function init(canvas,opt={}){const lowQ=!!opt.low;
  S=new THREE.Scene();TL=new THREE.TextureLoader();
  await Promise.all([...Object.entries(MODELS).map(async([k,u])=>{gltf[k]=await GL.loadAsync(u)}),...Object.entries(ANIMS).map(async([k,u])=>{const g=await GL.loadAsync(u);clips[k]=g.animations.find(c=>c.name!=='0.Targeting Pose'&&c.duration>.01)||g.animations[0]}),
   ...Object.entries(SKINS).map(async([k,u])=>{const t=await TL.loadAsync(u);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;texs[k]=t})]);
+ await Promise.all(Object.entries(CITY).map(async([k,u])=>{cityG[k]=await GL.loadAsync(u)}));
  buildStreet(lowQ);
  cam=new THREE.PerspectiveCamera(31,GW/GH,.1,200);cam.position.copy(camBase);cam.lookAt(camLook);cam.updateMatrixWorld();
- comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));bloom=new UnrealBloomPass(new THREE.Vector2(GW,GH),.5,.6,.82);if(!lowQ)comp.addPass(bloom);
+ comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));bloom=new UnrealBloomPass(new THREE.Vector2(GW,GH),.5,.6,.82);if(!lowQ){comp.addPass(new BokehPass(S,cam,{focus:16.5,aperture:.0009,maxblur:.0065}));comp.addPass(bloom)}
  comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float v=smoothstep(.95,.35,length(vUv-.5));c.rgb=mix(c.rgb*vec3(.85,.8,1.05),c.rgb,v);c.rgb*=mix(.6,1.,v);gl_FragColor=c;}'}));
  comp.addPass(new OutputPass());
