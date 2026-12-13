@@ -69,4 +69,4 @@ In story scenes, click or press `Enter` or `Space` to move on, and `Esc` to skip
 
 ## Credits
 
-The 3D characters are built on Kenney's CC0 "Animated Characters" pack, and the game runs on three.js (MIT). See [CREDITS.md](CREDITS.md) for details. The 3D scene source and the skin-painting scripts are in `src3d/`.
+The 3D characters are built on Kenney's CC0 "Animated Characters" pack, the city street uses the CC0 KayKit City pack, and the game runs on three.js (MIT). See [CREDITS.md](CREDITS.md) for details. The 3D scene source and the skin-painting scripts are in `src3d/`.
