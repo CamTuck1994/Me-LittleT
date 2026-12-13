@@ -18,3 +18,5 @@ Thomas the bulldog, the rats, pigeons and sludge, the weapons, the city street, 
 The weapons are inspired by superhero and anime favourites, but their names and designs are original.
 
 The 3D source and the skin scripts are in `src3d/`.
+
+- Hero bodies (Cam, Lauren, Thomas, crooks) are original procedural models built in `src3d/hero.js`, riding on the Kenney Animated Characters skeleton and animations (CC0).
