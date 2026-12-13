@@ -1,6 +1,6 @@
 # Me and Little T
 
-A turn-based crime-fighting RPG you play in the browser. Cam and his English bulldog Thomas ("Little T") pick their route through eight rainy city districts, fight crooks in full 3D turn-based battles, grow up together along the way, and take down the Kingpin to win.
+A turn-based crime-fighting RPG you play in the browser. Cam and his English bulldog Thomas ("Little T") pick their route through eight rainy city districts, fight crooks in turn-based battles, grow up together along the way, and take down the Kingpin to win.
 
 ## Story
 
@@ -10,7 +10,7 @@ Officer Lauren of the Port Ellis Police shows Cam what the necklace can do. It's
 
 ## How to play
 
-Open `index.html` in any modern browser. No install or build step is needed: three.js and the 3D models are bundled inside the file, so it works offline too.
+Open `index.html` in any modern browser. No install or build step is needed.
 
 Each district has a route map. Choose where to go next:
 
@@ -69,4 +69,4 @@ In story scenes, click or press `Enter` or `Space` to move on, and `Esc` to skip
 
 ## Credits
 
-The 3D characters are built on Kenney's CC0 "Animated Characters" pack, the city street uses KayKit's CC0 "City Builder Bits" pack, and the game runs on three.js (MIT). See [CREDITS.md](CREDITS.md) for details. The 3D scene source and the skin-painting scripts are in `src3d/`.
+All the art is original, drawn in the browser with hand-written vector code. The source is in `src2d/`, and `src2d/build.py` shows how it goes into `index.html`. An earlier 3D version is kept in `archive/index-3d.html` and `src3d/`. See [CREDITS.md](CREDITS.md) for details.

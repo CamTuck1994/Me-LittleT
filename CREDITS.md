@@ -1,22 +1,19 @@
 # Credits
 
-## 3D characters and animations
-- **Animated Characters: Protagonists** by Kenney (https://kenney.nl), licence CC0 1.0 (public domain).
-  Base models (small, medium, large and feminine) and animations (idle, run, attack, punch, shoot, death, jump, crouch, kick).
-  The skins for Cam, Lauren, Uncle Dev and every crook were repainted for this game.
+## Art
+All the art in the current game is original to this project. It is drawn live in the browser by hand-written vector drawing code, with no third-party images or models:
+- Cam, Thomas, Officer Lauren, Uncle Dev and every crook (`src2d/vec.js`)
+- The rats, pigeons, sludge and Sparkit (`src2d/vec.js`)
+- Every weapon (`src2d/wpn.js`)
+- The Port Ellis streets and the Kingpin's warehouse (`src2d/backdrop.js`)
 
-## City
-- **City Builder Bits** by Kay Lousberg / KayKit (https://kaylousberg.com), licence CC0 1.0.
-  Buildings, cars (including the police car), streetlights, bins, dumpster, hydrant, bench, boxes and bushes.
+`src2d/build.py` shows how these files go into `index.html`.
 
-## Engine
-- **three.js** (https://threejs.org), MIT licence. Copyright © 2010-2024 three.js authors.
-  It is bundled inside index.html, together with GLTFLoader, SkeletonUtils, EffectComposer, UnrealBloomPass, BokehPass, RoundedBoxGeometry and Reflector.
-
-## Everything else
-Thomas the bulldog, the rats, pigeons and sludge, the weapons, the city street, the story and all game code are original to this project.
 The weapons are inspired by superhero and anime favourites, but their names and designs are original.
+The story and all the game code are original too.
 
-The 3D source and the skin scripts are in `src3d/`.
-
-- Hero bodies (Cam, Lauren, Thomas, crooks) are original procedural models built in `src3d/hero.js`, riding on the Kenney Animated Characters skeleton and animations (CC0).
+## Earlier 3D version (no longer used by the game)
+The 3D version is kept in `archive/index-3d.html` and `src3d/`. It used these assets:
+- **Animated Characters: Protagonists** by Kenney (https://kenney.nl), licence CC0 1.0
+- **City Builder Bits** by Kay Lousberg / KayKit (https://kaylousberg.com), licence CC0 1.0
+- **three.js** (https://threejs.org), MIT licence. Copyright © 2010-2024 three.js authors.
