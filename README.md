@@ -68,6 +68,20 @@ After each district, Officer Lauren offers three upgrades. Pick one. Each upgrad
 
 Powers need a few rounds to recharge after use.
 
+## Deck-builder mode
+
+Pick **Deck-builder mode** on the title screen to play a run where every action is a card. The map, shops, Lauren and the story are the same, but battles change:
+
+- Each turn Cam and Thomas draw 5 cards from a shared deck and get 3 energy. Play cards in any order, then press **End turn**.
+- Crooks show who they are about to hit and roughly how hard, so you can block or guard in time.
+- Block soaks up damage and wears off at the start of your next turn.
+- Strike cards use whatever weapon Lauren has given Cam, special effect included.
+- When Thomas learns a power, it joins the deck as a card. If Thomas is knocked out, his cards can't be played until he is revived.
+- Pack items are free to use, like potions.
+- After every won fight, add one of three cards to the deck, or skip.
+
+The starting deck is 4 Strike, 4 Defend, 2 Bite, 1 Guard and 1 Bark. Keys: `1` to `9` play a card, `E` ends the turn, `I` opens the pack.
+
 ## Controls
 
 Pick commands with the mouse or a tap, or with the number keys `1` to `6`. Press `Esc` to go back.

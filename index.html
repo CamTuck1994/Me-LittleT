@@ -101,7 +101,20 @@ kbd{font:600 12px ui-monospace,monospace;background:var(--panel);border:1px soli
 @media(max-width:640px){.ov{position:fixed;z-index:20}.bui{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bui .cmd{grid-column:1/-1;order:-1}.bp{min-height:0}
  .boons,.shopl{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr)}.mapui{padding:8px;gap:6px}.node canvas{height:34px}.node{font-size:11px;padding:4px 2px}.node b{font-size:12px}.node span{display:none}.route{gap:5px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.kit div{display:flex;gap:.6em;align-items:center;padding:.4em .6em;border:1px solid #2a3350;border-radius:8px;margin:.3em 0;background:#141a2c}.kit b{font-size:.92em}.kit em{display:block;font-style:normal;font-size:.8em;color:#9aa4b8}.kit .empty{color:#7a8296;font-size:.9em;margin:.2em 0}.encb{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:.4em}</style></head><body>
+.kit div{display:flex;gap:.6em;align-items:center;padding:.4em .6em;border:1px solid #2a3350;border-radius:8px;margin:.3em 0;background:#141a2c}.kit b{font-size:.92em}.kit em{display:block;font-style:normal;font-size:.8em;color:#9aa4b8}.kit .empty{color:#7a8296;font-size:.9em;margin:.2em 0}.encb{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:.4em}
+.hand{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:0}.hand[hidden]{display:none}
+.card{position:relative;display:flex;flex-direction:column;gap:3px;width:150px;min-height:150px;padding:10px 10px 8px;text-align:left;border-radius:12px;border:2px solid var(--rc);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 4px 12px rgba(0,0,0,.4);background:linear-gradient(#22304d,#141c2e);font-size:14px;transition:transform .12s}
+.card.tom{background:linear-gradient(#3a2b20,#1d1611)}.card b{font:600 16px Oswald,sans-serif;padding-left:26px;line-height:1.15}
+.card .cost{position:absolute;left:-6px;top:-6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 16px Oswald,sans-serif;color:#10131c;background:#ffd34d;border:2px solid #10131c}
+.card .ty{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.card.atk .ty{color:#ff8a9a}.card.skl .ty{color:#8fc4ff}.card.pow .ty{color:#c9a0ff}
+.card em{font-style:normal;font-weight:400;font-size:13px;color:#d6dbe6;line-height:1.3}.card .ko{color:#ff8a9a;font-size:12px}.card .rar{font-size:11px;color:var(--rc);padding-left:26px}
+.hand .card:hover:not(:disabled),.hand .card:focus-visible{transform:translateY(-6px);border-color:#ffd34d;outline:none}.card.sel{transform:translateY(-8px);border-color:#ffd34d}
+.cmd .en{display:flex;align-items:center;gap:10px;font:600 15px Oswald,sans-serif;color:var(--mute)}.cmd .orb{display:flex;align-items:baseline;justify-content:center;padding-top:9px;box-sizing:border-box;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a8,#ffb820 60%,#a86a00);color:#1a1205;font:700 22px Oswald,sans-serif;box-shadow:0 0 14px rgba(255,200,60,.45)}.cmd .orb small{font-size:12px}
+.cmd .piles{margin:0;color:var(--mute);font-size:13.5px}.cmd .piles b{color:var(--ink)}.dkb{display:flex;gap:6px;margin-top:auto}.dkb button{flex:1;justify-content:center}.cmd .endt{background:#3a1a24;border-color:var(--acc);font-weight:700}
+.er .int{font-style:normal;color:#ffb3c0}.dkr .card{width:auto;min-height:130px}.ov #go2{background:#2a1f45;border-color:#c77dff}
+.dkl{font-size:13.5px;color:var(--mute)}.dkl summary{cursor:pointer;color:var(--ink);font-weight:700}.dkl div{display:flex;justify-content:space-between;padding:1px 4px}
+@media(max-width:640px){.card{width:calc(50% - 4px);min-height:120px}}
+</style></head><body>
 <header><h1>Me and <span>Little T</span></h1><p>Cam and Thomas take back Port Ellis, one street fight at a time.</p></header>
 <main class="game">
  <section>
@@ -113,6 +126,7 @@ kbd{font:600 12px ui-monospace,monospace;background:var(--panel);border:1px soli
    <div class="bp" id="elist"></div>
    <div class="bp cmd" id="cmd"></div>
    <div class="bp" id="plist"></div>
+   <div class="hand" id="hand" hidden></div>
   </div>
   <p class="help">Pick commands with the mouse, or with <kbd>1</kbd>–<kbd>6</kbd> and <kbd>Esc</kbd> to go back. On the route map, choose where to go next.</p>
   <ul class="log" id="log" aria-live="polite"></ul>
@@ -1328,13 +1342,13 @@ function startBattle(kind,ambush){mode='battle';G.cam.ang=0;G.cam.hold=null;G.ca
  if(pre){B.busy=true;renderBattleUI();setTimeout(()=>talk(pre).then(()=>{if(B&&!B.over)startInput()}),500)}else startInput()}
 const party=()=>[G.cam,...(!G.tom.ko?[G.tom]:[]),...(B&&B.buddy?[B.buddy]:[])];
 const alive=()=>B.en.filter(e=>e.hp>0);
-function startInput(){B.cd=B.cd||{};B.cmds={};B.busy=false;B.act=G.cam;B.menu='main';renderBattleUI()}
+function startInput(){if(G.deck)return dkTurn();B.cd=B.cd||{};B.cmds={};B.busy=false;B.act=G.cam;B.menu='main';renderBattleUI()}
 function nextActor(){if(B.act===G.cam&&!G.tom.ko){if(B.beast){B.cmds.tom={t:'attack',target:pick(alive())};resolve();return}B.act=G.tom;B.menu='main';renderBattleUI();return}resolve()}
 function renderBattleUI(){if(!B)return;
- $('elist').innerHTML=`<h4>Crooks</h4>`+B.en.map(e=>`<div class="er ${e.hp<=0?'dead':''}"><span>${cap(e.name.replace(/^the /,''))}${e.frozen?' · stunned':''}</span><span>${Math.max(0,e.hp)}</span><div class="mini"><i style="width:${Math.max(0,e.hp/e.mhp*100)}%"></i></div></div>`).join('');
+ $('elist').innerHTML=`<h4>Crooks</h4>`+B.en.map(e=>`<div class="er ${e.hp<=0?'dead':''}"><span>${cap(e.name.replace(/^the /,''))}${e.frozen&&!G.deck?' · stunned':''}${dkIntent(e)}</span><span>${Math.max(0,e.hp)}</span><div class="mini"><i style="width:${Math.max(0,e.hp/e.mhp*100)}%"></i></div></div>`).join('');
  const pm=[G.cam,G.tom,...(B.buddy?[B.buddy]:[])];
- $('plist').innerHTML=`<h4>Team</h4>`+pm.map(p=>`<div class="pr2 ${p.hp<=0||p.ko?'dead':''} ${B.act===p&&!B.busy?'act':''}"><span>${p.name}${p.id==='cam'&&B.blade?' · blade '+B.blade:''}${p.guard?' · guarding':''}${p.id==='cam'&&B.rage?' · fizz '+B.rage:''}${p.id==='tom'&&B.bone?' · bone '+B.bone:''}${p.id==='tom'&&B.beast?' · BEAST '+B.beast:''}${B.howl&&p.id!=='spark'?' · howl '+B.howl:''}${p.id==='spark'?' · '+p.t+' rounds':''}</span><span>${Math.max(0,p.hp)} / ${p.mhp}</span><div class="mini"><i class="${p.id==='tom'?'t':p.id==='spark'?'s':''}" style="width:${Math.max(0,p.hp/p.mhp*100)}%"></i></div></div>`).join('');
- const cm=$('cmd');if(B.busy||!B.act){cm.innerHTML=`<h4>Action</h4><p class="busy">${B.over?'':'Watch the fight…'}</p>`;return}
+ $('plist').innerHTML=`<h4>Team</h4>`+pm.map(p=>`<div class="pr2 ${p.hp<=0||p.ko?'dead':''} ${B.act===p&&!B.busy?'act':''}"><span>${p.name}${p.id==='cam'&&B.blade?' · blade '+B.blade:''}${p.guard?' · guarding':''}${p.blk>0?' · block '+p.blk:''}${p.id==='cam'&&B.rage?' · fizz '+B.rage:''}${p.id==='tom'&&B.bone?' · bone '+B.bone:''}${p.id==='tom'&&B.beast?' · BEAST '+B.beast:''}${B.howl&&p.id!=='spark'?' · howl '+B.howl:''}${p.id==='spark'?' · '+p.t+' rounds':''}</span><span>${Math.max(0,p.hp)} / ${p.mhp}</span><div class="mini"><i class="${p.id==='tom'?'t':p.id==='spark'?'s':''}" style="width:${Math.max(0,p.hp/p.mhp*100)}%"></i></div></div>`).join('');
+ const cm=$('cmd');if(G.deck){deckUI(cm);return}$('hand').hidden=true;if(B.busy||!B.act){cm.innerHTML=`<h4>Action</h4><p class="busy">${B.over?'':'Watch the fight…'}</p>`;return}
  const a=B.act;let items=[],title=a===G.cam?'Cam':'Thomas';
  if(B.menu==='target'){title='Choose a crook';items=alive().map(e=>({l:cap(e.name.replace(/^the /,'')),e:`${e.hp} HP`,f:()=>pickTarget(e)}));items.push({l:'Back',f:()=>{B.menu=B.prev;renderBattleUI()}})}
  else if(a===G.cam){
@@ -1347,11 +1361,11 @@ function renderBattleUI(){if(!B)return;
  cm.querySelectorAll('button').forEach(b=>b.onclick=()=>items[+b.dataset.i].f());B.items=items;
  const f=cm.querySelector('button:not(:disabled)');if(f&&!$('ov').hidden===false)f.focus({preventScroll:true})}
 function askTarget(cmd){const al=alive();if(al.length===1){cmd.target=al[0];setCmd(cmd);return}B.pending=cmd;B.prev=B.menu;B.menu='target';B.target=al[0];renderBattleUI()}
-function pickTarget(e){const c=B.pending;c.target=e;B.target=null;setCmd(c)}
+function pickTarget(e){if(G.deck&&B.pendCard!=null)return dkPlay(B.pendCard,e);const c=B.pending;c.target=e;B.target=null;setCmd(c)}
 function setCmd(cmd){B.cmds[B.act.id]=cmd;B.target=null;if(cmd.t==='guard')G.tom.guardNext=1;nextActor()}
 async function resolve(){B.busy=true;B.act=null;renderBattleUI();
  const acts=[];const add=(who,cmd)=>acts.push({who,cmd,sp:(who.spd||10)+Math.random()*4+(cmd.t==='defend'||cmd.t==='guard'||cmd.t==='item'?50:0)});
- add(G.cam,B.cmds.cam);if(!G.tom.ko&&B.cmds.tom)add(G.tom,B.cmds.tom);if(B.buddy)add(B.buddy,{t:'attack'});
+ if(B.cmds.cam)add(G.cam,B.cmds.cam);if(!G.tom.ko&&B.cmds.tom)add(G.tom,B.cmds.tom);if(B.buddy)add(B.buddy,{t:'attack'});
  for(const e of alive())add(e,{t:'enemy'});
  acts.sort((a,b)=>b.sp-a.sp);B.order=acts.map(a=>a.who);
  for(const ac of acts){if(B.over)return;const w=ac.who;if(w.hp<=0||(w===G.tom&&G.tom.ko))continue;
@@ -1426,9 +1440,9 @@ async function foeAttack(w,tg){const s2=w.s,dx=tg.bx-w.bx,dy=tg.by-w.by;
  if(s2==='gob'||s2==='bouncer'){A3(w,'punch',300);await tween(w,{ox:w.ox+10,lean:.06,ang:-.7},140,'out');await tween(w,{ox:dx*.6,oy:dy*.6,lean:-.12,ang:1.55},100,'in');return}
  A3(w,'attack',440);await tween(w,{lean:.12,ox:w.ox+14,sq:.06,ang:-2.5},280,'out');await tween(w,{ox:dx*.56,lean:-.16,sq:-.03,ang:1.2},120,'in');tween(w,{lean:-.22,ang:1.6},160,'out')}
 function dmgCalc(a,b,mult=1,o={}){if(Math.random()<.08)return 0;if(b===G.cam&&hasK('trainers')&&Math.random()<.12)return 0;let d=Math.max(1,a.a+rr(-1,2)-(o.pierce?0:b.d))*mult;if(!a.enemy&&(b.show||b.boss)&&hasK('photo'))d*=1.25;const cr=Math.random()<((G.perk.luck||o.crit)&&!a.enemy?.24:.08);if(cr)d*=2;
- if(a.enemy&&B.shaken)d*=.7;if(!a.enemy&&B.howl)d*=1.3;if(b===G.tom&&B.beast)d*=.5;else if(!b.enemy&&B.howl)d*=.8;if(a===G.tom&&B.beast)d*=2.2;if(!a.enemy&&a===G.cam&&B.blade)d*=2;if(b.def)d*=.5;if(a===G.cam&&B.rage)d*=1.4;if(a===G.tom&&B.bone)d*=1.5;if(b===G.cam&&hasK('umbrella'))d=Math.max(1,d-2);return{d:Math.max(1,Math.round(d)),cr}}
+ if(a.enemy&&B.shaken)d*=.7;if(!a.enemy&&B.howl)d*=1.3;if(b===G.tom&&B.beast)d*=.5;else if(!b.enemy&&B.howl)d*=.8;if(a===G.tom&&B.beast)d*=2.2;if(!a.enemy&&a===G.cam&&B.blade)d*=2;if(b.def)d*=.5;if(a===G.cam&&B.rage)d*=1.4;if(!a.enemy&&B.cm)d*=B.cm;if(a===G.tom&&B.bone)d*=1.5;if(b===G.cam&&hasK('umbrella'))d=Math.max(1,d-2);return{d:Math.max(1,Math.round(d)),cr}}
 function hurt(a,b,r,fk){if(!r){pop(b,'miss','#a3adbf');say(`${a.name} misses ${b.name}.`,'dim');return}
- b.hp-=r.d;b.fl=performance.now();if(b===G.cam&&b.hp<=0&&hasK('medal')&&!G.medalUsed){G.medalUsed=1;b.hp=1;pop(b,'Lucky medal!','#ffd34d',true);say('The lucky medal glints. Cam staggers, but stays on his feet!','good')}{const kd=b.enemy?1:-1;const k2=fk||fxOf(a);if(k2!=='none'){const[hx,hy]=hitPt(b);FX.push({k:k2,t:performance.now(),x:hx,y:hy,dir:kd})}if(k2==='splat'||k2==='peck'){const[hx,hy]=hitPt(b);for(let i=0;i<14;i++){const an=Math.random()*6.28,v=60+Math.random()*160;P.push({x:hx,y:hy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-90,l:0,m:.5+Math.random()*.3,c:k2==='splat'?'120,230,80':'190,190,200',s:k2==='splat'?6:4,g:1})}}b.rkv=(b.rkv||0)+kd*(r.cr?9:6)*(b.boss?.6:1)}sparks(b,r.cr);pop(b,String(r.d),r.cr?'#ffd34d':b.enemy?'#ffffff':'#ff8a9a',r.cr);
+ if(b.blk>0&&r.d>0){const ab=Math.min(b.blk,r.d);b.blk-=ab;r={...r,d:r.d-ab};if(!r.d){pop(b,'Blocked','#8fc4ff');say(`${b.name} blocks the hit.`,'dim');return}}b.hp-=r.d;b.fl=performance.now();if(b===G.cam&&b.hp<=0&&hasK('medal')&&!G.medalUsed){G.medalUsed=1;b.hp=1;pop(b,'Lucky medal!','#ffd34d',true);say('The lucky medal glints. Cam staggers, but stays on his feet!','good')}{const kd=b.enemy?1:-1;const k2=fk||fxOf(a);if(k2!=='none'){const[hx,hy]=hitPt(b);FX.push({k:k2,t:performance.now(),x:hx,y:hy,dir:kd})}if(k2==='splat'||k2==='peck'){const[hx,hy]=hitPt(b);for(let i=0;i<14;i++){const an=Math.random()*6.28,v=60+Math.random()*160;P.push({x:hx,y:hy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-90,l:0,m:.5+Math.random()*.3,c:k2==='splat'?'120,230,80':'190,190,200',s:k2==='splat'?6:4,g:1})}}b.rkv=(b.rkv||0)+kd*(r.cr?9:6)*(b.boss?.6:1)}sparks(b,r.cr);pop(b,String(r.d),r.cr?'#ffd34d':b.enemy?'#ffffff':'#ff8a9a',r.cr);
  if(!b.enemy&&r.d>0)FX.push({k:'shake',t:performance.now()});
  if(!a.enemy){G.charge=Math.min(100,G.charge+(a===G.cam?8:5));if(a===G.cam&&G.perk.leech)G.cam.hp=Math.min(G.cam.mhp,G.cam.hp+2)}
  const v=a===G.cam?pick(G.cam.wpn.v):a===G.tom?pick(['bites','chomps','barrels into']):a.id==='spark'?'zaps':a.v;
@@ -1439,7 +1453,7 @@ function down(a,b){b.hp=0;
  else if(b===G.tom){if((G.perk.pack||hasK('bandana'))&&!B.revived){B.revived=true;b.hp=Math.ceil(b.mhp*.3);pop(b,'Good boy!','#9ee6b0');say('Thomas shakes it off and gets back up!','good')}else{b.ko=true;say('Thomas is knocked out!','bad')}}
  else if(b.id==='spark'){puff(b);B.buddy=null;say('Sparkit poofs back into the necklace.','dim')}}
 async function doAct(w,cmd){const now=()=>performance.now();
- if(cmd.t==='enemy'){if(w.frozen){w.frozen=0;pop(w,'Stunned','#9fe0ff');say(`${cap(w.name)} is stunned and loses a turn.`,'dim');await wait(380);return}let tg=pick([G.cam,G.cam,...(!G.tom.ko?[G.tom,G.tom]:[]),...(B.buddy?[B.buddy]:[])]);
+ if(cmd.t==='enemy'){if(w.frozen){w.frozen=0;pop(w,'Stunned','#9fe0ff');say(`${cap(w.name)} is stunned and loses a turn.`,'dim');await wait(380);return}let tg=w.itg&&w.itg.hp>0&&!(w.itg===G.tom&&G.tom.ko)&&!(w.itg.id==='spark'&&!B.buddy)?w.itg:pick([G.cam,G.cam,...(!G.tom.ko?[G.tom,G.tom]:[]),...(B.buddy?[B.buddy]:[])]);
   if(tg===G.cam&&G.tom.guard&&!G.tom.ko){tg=G.tom;say('Thomas jumps in front of Cam!','dim')}
   await foeAttack(w,tg);hurt(w,tg,dmgCalc(w,tg));await wait(180);await back(w);
   if(G.cam.hp<=0){G.cam.hp=0;await wait(300);B.over=true;end(false,w.name)}return}
@@ -1488,14 +1502,113 @@ function finishBattle(won){const c=G.cam,t=G.tom,kind=B.kind;t.big=0;$('bui').hi
  let drop='';if(R(100)<(kind==='fight'?30:60)){const k=pick(DROPS);c.inv.push(k);drop=` Found a ${ITEM[k].n.toLowerCase()}.`}
  let gear='';if(kind==='showdown'||kind==='rival')gear+=giveKey();if(kind!=='fight'&&R(100)<20){const at=ARM.indexOf(c.arm)+1;if(at<ARM.length){c.arm=ARM[at];gear+=` Picked up a ${c.arm.n.toLowerCase()}!`}equip()}
  const lv0=c.lvl;gainXp(xp);say(`Fight won. +${xp} XP, +${tg} Tings.${drop}${gear}`,'gold');
- const after=kind==='boss'?()=>{mode='story';talk(STORY.ending).then(()=>end(true))}:(kind==='showdown'?nextDistrict:showMap);const bs2=kind==='showdown'?(STORY.bosses[G.depth]||{}).s:null;
- const fin=()=>{B=null;msg(kind==='boss'?'Case closed':'Fight won',`+${xp} XP and +${tg} Tings.${drop}${gear}${c.lvl>lv0?` Cam reached level ${c.lvl}!`:''}`,kind==='rival'?RIV[G.depth].s:kind==='showdown'?bs2||'orc':kind==='boss'?'boss':'gob',after)};
+ let after=kind==='boss'?()=>{mode='story';talk(STORY.ending).then(()=>end(true))}:(kind==='showdown'?nextDistrict:showMap);const bs2=kind==='showdown'?(STORY.bosses[G.depth]||{}).s:null;
+ if(G.deck&&kind!=='boss'){const a0=after;after=()=>cardReward(kind,a0)}const fin=()=>{B=null;msg(kind==='boss'?'Case closed':'Fight won',`+${xp} XP and +${tg} Tings.${drop}${gear}${c.lvl>lv0?` Cam reached level ${c.lvl}!`:''}`,kind==='rival'?RIV[G.depth].s:kind==='showdown'?bs2||'orc':kind==='boss'?'boss':'gob',after)};
  const post=kind==='rival'?RIV[G.depth].post:kind==='showdown'&&STORY.bosses[G.depth]?STORY.bosses[G.depth].post:null;if(post)talk(post).then(fin);else fin()}
 function gainXp(n){const c=G.cam,t=G.tom;if(hasK('badge'))n=Math.round(n*1.2);c.xp+=n;
- while(c.xp>=need(c.lvl)){c.xp-=need(c.lvl);c.lvl++;c.mhp+=7;c.hp=c.mhp;c.ba++;if(c.lvl%2)c.bd++;t.mhp+=5;t.a++;if(c.lvl%3===0)t.d++;t.hp=t.mhp;equip();say(`Level up! Cam reaches level ${c.lvl}, and Thomas grows bolder too.`,'lvl');const nu=TPOW.find(q=>q.lv===c.lvl);if(nu)say(`Thomas learned a new power: ${nu.n}! ${nu.d}.`,'lvl')}}
+ while(c.xp>=need(c.lvl)){c.xp-=need(c.lvl);c.lvl++;c.mhp+=7;c.hp=c.mhp;c.ba++;if(c.lvl%2)c.bd++;t.mhp+=5;t.a++;if(c.lvl%3===0)t.d++;t.hp=t.mhp;equip();say(`Level up! Cam reaches level ${c.lvl}, and Thomas grows bolder too.`,'lvl');const nu=TPOW.find(q=>q.lv===c.lvl);if(nu&&G.deck){G.deck.push('t_'+nu.id);say(`${nu.n} was added to the deck.`,'lvl')}if(nu)say(`Thomas learned a new power: ${nu.n}! ${nu.d}.`,'lvl')}}
 function nextDistrict(){const was=age();G.depth++;G.maxD=Math.max(G.maxD,G.depth);newDistrict();
  if(age()!==was){const c=G.cam,t=G.tom;c.mhp+=4;c.hp=c.mhp;t.mhp+=4;t.hp=t.mhp;say(age()===1?'Years pass on the beat. Cam shoots up into a lanky teenager and Little T loses his puppy wobble. (+4 max health each)':'Cam is a man now, beard and all, and Thomas is a broad-chested bulldog in his prime. (+4 max health each)','lvl')}
  say(G.depth===LAST?'District 8. The Kingpin wants the necklace for himself, and his warehouse is close.':`You ride the subway to district ${G.depth}.`,G.depth===LAST?'bad':'lvl');mode='story';talk(STORY.lauren[G.depth]).then(showBoons)}
+// ---------- Deck-builder mode ----------
+// A run started in deck mode keeps a deck of card ids in G.deck. In battle, the
+// team draws a hand each turn and spends energy to play cards. Cards reuse the
+// classic battle actions (doAct) so animations, weapon specials and damage maths
+// stay in one place.
+const DK={energy:3,draw:5,hand:10};
+const DK_START=['strike','strike','strike','strike','defend','defend','defend','defend','bite','bite','guard','bark'];
+const DK_TY={atk:'Attack',skl:'Skill',pow:'Power'};
+const dkBlk=n=>n+Math.floor(G.depth/2);
+const dkGain=(e,n)=>{e.blk=(e.blk||0)+n;FX.push({k:'ring',t:performance.now(),e,c:'120,170,255'});pop(e,'+'+n+' block','#8fc4ff')};
+const dkMult=async(m,f)=>{B.cm=m;try{await f()}finally{B.cm=0}};
+const dkPow=async p=>{const q=POW.find(x=>x.id===p);G.charge+=q.cost;await doAct(G.cam,{t:'pow',p})};
+const dkDraw=n=>{const k=B.dk;for(let i=0;i<n&&k.hand.length<DK.hand;i++){if(!k.pile.length){if(!k.disc.length)break;k.pile=dkShuf(k.disc);k.disc=[];say('Cam shuffles the discard pile back into the deck.','dim')}k.hand.push(k.pile.pop())}};
+const dkShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+// own: who plays it. r: rarity (0 starter, 1 common, 2 uncommon, 3 rare). tg: needs a target. x: exhaust (gone for the rest of the fight).
+const CARD={
+ strike:{n:()=>G.cam.wpn.k==='fists'?'Punch':'Strike',own:'cam',c:1,ty:'atk',r:0,tg:1,d:()=>`Attack with the ${G.cam.wpn.n.toLowerCase()} (${G.cam.a} attack).${G.cam.wpn.sp?' '+G.cam.wpn.sd.split('.')[0]+'.':''}`,f:tg=>doAct(G.cam,{t:'attack',target:tg})},
+ defend:{n:'Defend',own:'cam',c:1,ty:'skl',r:0,d:()=>`Cam gains ${dkBlk(5+G.cam.arm.b)} block.`,f:async()=>{dkGain(G.cam,dkBlk(5+G.cam.arm.b));await wait(300)}},
+ bite:{n:'Bite',own:'tom',c:1,ty:'atk',r:0,tg:1,d:()=>`Thomas bites a crook (${G.tom.a} attack).`,f:tg=>doAct(G.tom,{t:'attack',target:tg})},
+ guard:{n:'Guard',own:'tom',c:1,ty:'skl',r:0,d:()=>`Thomas takes the hits meant for Cam this turn and gains ${dkBlk(4+G.tom.d)} block.`,f:async()=>{await doAct(G.tom,{t:'guard'});dkGain(G.tom,dkBlk(4+G.tom.d))}},
+ bark:{n:'Bark',own:'tom',c:1,ty:'skl',r:0,d:()=>'Crooks hit 30% softer this turn and next.',f:()=>doAct(G.tom,{t:'bark'})},
+ // Cam, rewards
+ haymaker:{n:'Haymaker',own:'cam',c:2,ty:'atk',r:1,tg:1,d:()=>`A big wind-up hit with the ${G.cam.wpn.n.toLowerCase()} for 1.8x damage.`,f:tg=>dkMult(1.8,()=>doAct(G.cam,{t:'attack',target:tg}))},
+ charge:{n:'Shoulder Charge',own:'cam',c:1,ty:'atk',r:1,tg:1,d:()=>`Attack for 0.7x damage, then Cam gains ${dkBlk(4)} block.`,f:async tg=>{await dkMult(.7,()=>doAct(G.cam,{t:'attack',target:tg}));dkGain(G.cam,dkBlk(4))}},
+ stance:{n:'Iron Stance',own:'cam',c:2,ty:'skl',r:1,d:()=>`Cam gains ${dkBlk(11+G.cam.arm.b*2)} block.`,f:async()=>{dkGain(G.cam,dkBlk(11+G.cam.arm.b*2));await wait(300)}},
+ flurry:{n:'Flurry',own:'cam',c:1,ty:'atk',r:2,tg:1,d:()=>'Attack twice for 0.6x damage each.',f:async tg=>{await dkMult(.6,()=>doAct(G.cam,{t:'attack',target:tg}));if(alive().length)await dkMult(.6,()=>doAct(G.cam,{t:'attack',target:tg.hp>0?tg:pick(alive())}))}},
+ coffee:{n:'Coffee Break',own:'cam',c:0,ty:'skl',r:2,d:()=>'Draw 2 cards.',f:async()=>{pop(G.cam,'Sip','#e8c79a');dkDraw(2);await wait(250)}},
+ wind:{n:'Second Wind',own:'cam',c:1,ty:'skl',r:2,x:1,d:()=>`Cam heals ${6+G.depth*2}. Exhaust.`,f:async()=>{const h=6+G.depth*2,c=G.cam;c.hp=Math.min(c.mhp,c.hp+h);pop(c,'+'+h,'#9ee6b0');FX.push({k:'ring',t:performance.now(),e:c,c:'90,220,140'});say(`Cam catches his breath (+${h}).`,'good');await wait(300)}},
+ rush:{n:'Adrenaline',own:'cam',c:0,ty:'skl',r:3,x:1,d:()=>'Gain 1 energy and draw 2 cards. Exhaust.',f:async()=>{B.dk.en++;dkDraw(2);pop(G.cam,'Rush!','#ffd34d');await wait(250)}},
+ blade:{n:'Plasma Blade',own:'cam',c:2,ty:'pow',r:3,x:1,d:()=>'Cam deals double damage for 3 turns. Exhaust.',f:()=>dkPow('blade')},
+ hammer:{n:'Storm Hammer',own:'cam',c:2,ty:'atk',r:3,d:()=>`Lightning hits every crook for ${12+G.depth*3+G.cam.lvl*2}.`,f:()=>dkPow('hammer')},
+ buddy:{n:'Pocket Buddy',own:'cam',c:2,ty:'pow',r:3,x:1,d:()=>'Sparkit joins the fight for 4 turns. Exhaust.',f:()=>dkPow('buddy')},
+ wave:{n:'Spirit Wave',own:'cam',c:2,ty:'atk',r:3,tg:1,d:()=>`Massive blast for ${30+G.depth*5+G.cam.lvl*3} to one crook.`,f:async tg=>{G.charge+=55;await doAct(G.cam,{t:'pow',p:'blast',target:tg})}},
+ // Thomas, rewards
+ chomp:{n:'Double Chomp',own:'tom',c:2,ty:'atk',r:1,tg:1,d:()=>'Thomas bites twice.',f:async tg=>{await doAct(G.tom,{t:'attack',target:tg});if(alive().length)await doAct(G.tom,{t:'attack',target:tg.hp>0?tg:pick(alive())})}},
+ sniff:{n:'Snuffle',own:'tom',c:1,ty:'skl',r:1,d:()=>`Thomas sniffs around. Draw 2 cards and Thomas gains ${dkBlk(3)} block.`,f:async()=>{pop(G.tom,'sniff sniff','#ffd08a');dkGain(G.tom,dkBlk(3));dkDraw(2);await wait(250)}},
+ goodboy:{n:'Good Boy',own:'tom',c:0,ty:'skl',r:1,d:()=>`Thomas heals ${4+G.depth}. Draw 1 card.`,f:async()=>{const t=G.tom,h=4+G.depth;t.hp=Math.min(t.mhp,t.hp+h);pop(t,'+'+h,'#9ee6b0');dkDraw(1);await wait(250)}},
+ tug:{n:'Tug of War',own:'tom',c:1,ty:'skl',r:2,tg:1,d:()=>'Thomas grabs a crook\'s sleeve. That crook loses its next turn.',f:async tg=>{const t=G.tom;await tomBite(t,tg);if(tg.hp>0)freeze(tg);say(`Thomas clamps onto ${tg.name}'s sleeve and won't let go.`,'good');await wait(200);await back(t)}},
+ // Thomas's powers join the deck as he learns them
+ t_howl:{n:'Howl',own:'tom',c:1,ty:'pow',r:2,x:1,d:()=>'Cam and Thomas hit 30% harder and take less damage for 3 turns. Exhaust.',f:()=>doAct(G.tom,{t:'tpow',p:'howl'})},
+ t_fart:{n:'Toxic Fart',own:'tom',c:2,ty:'skl',r:2,d:()=>`Poisons every crook for ${3+G.depth*2} now and for 3 turns.`,f:()=>doAct(G.tom,{t:'tpow',p:'fart'})},
+ t_zoom:{n:'Zoomy Crash',own:'tom',c:2,ty:'atk',r:2,d:()=>'Thomas crashes into every crook for 1.8x damage, ignoring defence. Hurts Thomas a little.',f:()=>doAct(G.tom,{t:'tpow',p:'zoom'})},
+ t_beast:{n:'Beast Mode',own:'tom',c:3,ty:'pow',r:3,x:1,d:()=>'Thomas bulks up for 3 turns: huge damage, half damage taken, and a free bite each turn. Exhaust.',f:()=>doAct(G.tom,{t:'tpow',p:'beast'})}};
+const cname=id=>{const n=CARD[id].n;return typeof n==='function'?n():n};
+const DK_POOL=Object.keys(CARD).filter(k=>CARD[k].r>0&&!k.startsWith('t_'));
+
+function dkTurn(){const k=B.dk||(B.dk={pile:dkShuf(G.deck),hand:[],disc:[],exh:[],en:0,turn:0});
+ B.cd=B.cd||{};k.turn++;k.en=DK.energy;B.busy=false;B.act=G.cam;B.menu='hand';B.pendCard=null;
+ for(const p of party())p.blk=0;
+ dkDraw(DK.draw);
+ const tgs=()=>[G.cam,G.cam,...(!G.tom.ko?[G.tom,G.tom]:[]),...(B.buddy?[B.buddy]:[])];
+ for(const e of alive())e.itg=pick(tgs());
+ renderBattleUI()}
+function dkIntent(e){if(!G.deck||!B||!B.dk||e.hp<=0)return'';if(e.frozen)return' · <i class="int">stunned</i>';let t=e.itg;if(!t)return'';if(t===G.cam&&G.tom.guard&&!G.tom.ko)t=G.tom;
+ let d=Math.max(1,e.a+.5-t.d);if(t.def)d*=.5;if(t===G.tom&&B.beast)d*=.5;if(B.shaken)d*=.7;if(B.howl)d*=.8;return` · <i class="int">hits ${t.id==='cam'?'Cam':t.id==='tom'?'Thomas':'Sparkit'} ~${Math.round(d)}</i>`}
+function dkCan(id){const c=CARD[id];return B&&B.dk&&!B.busy&&c.c<=B.dk.en&&!(c.own==='tom'&&G.tom.ko)}
+function dkPick(i){if(!dkCan(B.dk.hand[i]))return;const c=CARD[B.dk.hand[i]],al=alive();
+ if(c.tg&&al.length>1){B.pendCard=i;B.menu='target';renderBattleUI();return}dkPlay(i,c.tg?al[0]:null)}
+async function dkPlay(i,tg){const k=B.dk,id=k.hand[i],c=CARD[id];B.pendCard=null;B.menu='hand';if(!dkCan(id))return renderBattleUI();
+ k.en-=c.c;k.hand.splice(i,1);B.busy=true;renderBattleUI();
+ say(`${c.own==='cam'?'Cam':'Thomas'} plays ${cname(id)}.`,'dim');
+ try{await c.f(tg)}catch(err){console.error('card',id,err)}
+ if(!B||B.over)return;(c.x?k.exh:k.disc).push(id);
+ if(G.cam.hp<=0){G.cam.hp=0;B.over=true;end(false,'his own recklessness');return}
+ ui();if(await checkEnd())return;B.busy=false;renderBattleUI()}
+function dkItem(key){if(!B||B.busy)return;B.busy=true;B.menu='hand';renderBattleUI();
+ (async()=>{await doAct(G.cam,{t:'item',k:key});if(!B||B.over)return;ui();if(await checkEnd())return;B.busy=false;renderBattleUI()})()}
+function dkEnd(){if(!B||B.busy||!B.dk)return;const k=B.dk;k.disc.push(...k.hand);k.hand=[];B.pendCard=null;B.menu='hand';
+ B.cmds={};if(B.beast&&!G.tom.ko&&alive().length)B.cmds.tom={t:'attack',target:pick(alive())};say('End of turn. The crooks make their move.','dim');resolve()}
+function deckUI(cm){const k=B.dk,hd=$('hand');if(!k){cm.innerHTML='';return}
+ const items=[];let html='';
+ if(B.menu==='target'){const c=CARD[k.hand[B.pendCard]];html=`<p class="who">${cname(k.hand[B.pendCard])}: choose a crook</p>`;
+  for(const e of alive())items.push({l:cap(e.name.replace(/^the /,'')),e:`${e.hp} HP`,f:()=>dkPlay(B.pendCard,e)});
+  items.push({l:'Back',f:()=>{B.pendCard=null;B.menu='hand';renderBattleUI()}})}
+ else if(B.menu==='items'){html=`<p class="who">Pack (free to use)</p>`;
+  for(const key of ORDER.filter(x=>G.cam.inv.includes(x)))items.push({l:ITEM[key].n+' ×'+G.cam.inv.filter(x=>x===key).length,e:ITEM[key].d,dis:(key==='scroll'&&(B.kind==='showdown'||B.kind==='boss'||B.kind==='rival'))||(key==='treat'&&G.tom.hp>=G.tom.mhp&&!G.tom.ko)||(key==='bone'&&B.bone>0)||(key==='cola'&&B.rage>0),f:()=>dkItem(key)});
+  items.push({l:'Back',f:()=>{B.menu='hand';renderBattleUI()}})}
+ else{html=`<div class="en"><span class="orb">${k.en}<small>/${DK.energy}</small></span><span>Energy</span></div><p class="piles">Draw pile <b>${k.pile.length}</b> · Discard <b>${k.disc.length}</b>${k.exh.length?` · Exhausted <b>${k.exh.length}</b>`:''}</p>`;
+  if(B.busy)html+=`<p class="busy">${B.over?'':'Watch the fight…'}</p>`}
+ cm.innerHTML=html+items.map((it,i)=>`<button data-i="${i}" ${it.dis?'disabled':''}><span>${i+1}. ${it.l}</span>${it.e?`<em>${it.e}</em>`:''}</button>`).join('')+(B.menu==='hand'?`<div class="dkb"><button id="dkItems" ${B.busy||!G.cam.inv.length?'disabled':''}>Items (${G.cam.inv.length})</button><button id="dkEnd" class="endt" ${B.busy?'disabled':''}>End turn (E)</button></div>`:'');
+ cm.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>items[+b.dataset.i].f());
+ if($('dkEnd'))$('dkEnd').onclick=dkEnd;if($('dkItems'))$('dkItems').onclick=()=>{B.menu='items';renderBattleUI()};
+ hd.hidden=false;
+ hd.innerHTML=k.hand.length?k.hand.map((id,i)=>{const c=CARD[id],ok=dkCan(id)&&B.menu==='hand';return`<button class="card ${c.own} ${c.ty} ${B.pendCard===i?'sel':''}" data-c="${i}" ${ok?'':'disabled'} style="--rc:${RAR[Math.max(0,c.r-1)].c}"><span class="cost">${c.c}</span><b>${i<9?i+1+'. ':''}${cname(id)}</b><span class="ty">${c.own==='cam'?'Cam':'Thomas'} · ${DK_TY[c.ty]}</span><em>${c.d()}</em>${c.own==='tom'&&G.tom.ko?'<span class="ko">Thomas is out</span>':''}</button>`}).join(''):`<p class="empty">${B.busy?'':'No cards in hand.'}</p>`;
+ hd.querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>dkPick(+b.dataset.c));
+ B.items=B.menu==='hand'?k.hand.map((id,i)=>({l:cname(id),dis:!dkCan(id),f:()=>dkPick(i)})):items}
+// Card reward after a won fight: pick one of three cards, or skip.
+function dkOffer(kind){const w=kind==='fight'?[60,30,10]:[40,40,20],out=[];
+ for(let n=0;n<60&&out.length<3;n++){let r=R(100),t=1;if(r>=w[0])t=r<w[0]+w[1]?2:3;const pool=DK_POOL.filter(k=>CARD[k].r===t&&!out.includes(k));if(pool.length)out.push(pick(pool))}return out}
+function cardReward(kind,after){const opts=dkOffer(kind);G.cr={opts,after};mode='reward';const o=$('ov');o.hidden=false;
+ o.innerHTML=`<h2>Add a card</h2><p>Cam and Thomas learned something in that fight. Add one card to the deck, or skip to keep it lean.</p><div class="boons dkr">${opts.map((id,i)=>{const c=CARD[id];return`<button class="card ${c.own} ${c.ty}" data-i="${i}" style="--rc:${RAR[c.r-1].c}"><span class="cost">${c.c}</span><span class="rar">${['','Common','Uncommon','Rare'][c.r]}</span><b>${i+1}. ${cname(id)}</b><span class="ty">${c.own==='cam'?'Cam':'Thomas'} · ${DK_TY[c.ty]}</span><em>${c.d()}</em></button>`}).join('')}</div><small>Deck: ${G.deck.length} cards. Press 1, 2 or 3, or S to skip.</small><button id="dkSkip">Skip</button>`;
+ o.querySelectorAll('.dkr button').forEach(b=>b.onclick=()=>takeCard(+b.dataset.i));$('dkSkip').onclick=()=>takeCard(-1);o.querySelector('.dkr button').focus({preventScroll:true})}
+function takeCard(i){const r=G.cr;if(!r)return;G.cr=null;const id=r.opts[i];if(id){G.deck.push(id);say(`Added ${cname(id)} to the deck.`,'lvl')}$('ov').hidden=true;ui();r.after()}
+function deckSide(){if(!G.deck)return'';const n={};for(const id of G.deck)n[id]=(n[id]||0)+1;
+ return`<details class="dkl"><summary>Deck · ${G.deck.length} cards</summary>${Object.keys(n).map(id=>`<div><span>${cname(id)}</span><span>×${n[id]}</span></div>`).join('')}</details>`}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||DLG)return;const k=e.key.toLowerCase();
+ if(G&&G.cr&&!$('ov').hidden){if(/^[123]$/.test(k)){e.preventDefault();takeCard(+k-1)}else if(k==='s'){e.preventDefault();takeCard(-1)}return}
+ if(mode==='battle'&&G&&G.deck&&B&&B.dk&&!B.busy&&$('ov').hidden){if(k==='e'){e.preventDefault();dkEnd()}else if(k==='i'&&B.menu==='hand'&&G.cam.inv.length){e.preventDefault();B.menu='items';renderBattleUI()}}});
+
 // ---------- Lauren, shop, overlays ----------
 function showBoons(){const opts=laurenOffer();
  G.offer=opts;const o=$('ov');o.hidden=false;
@@ -1536,11 +1649,11 @@ function end(won,by){G.over=true;mode='end';$('bui').hidden=true;const b=best();
  showOv(won?'Case closed':'Cam is down',won?'The Kingpin is in handcuffs and the necklace is safe. Officer Lauren reads him his rights while Thomas does a victory lap around the warehouse.':`Taken down by ${by} in district ${G.depth}. Thomas waits by the subway for the next run.`,
   `District ${G.depth} · level ${G.cam.lvl} · ${G.kills} crooks · ${G.gold} Tings${rec?' · new best':''}`,'Start a new run')}
 function showOv(h,p,s,btn){const o=$('ov');o.hidden=false;
- o.innerHTML=`<div class="duo"><canvas class="hero"></canvas><canvas class="hero low"></canvas></div><h2></h2><p></p><small></small><button class="big" id="go"></button>`;
+ o.innerHTML=`<div class="duo"><canvas class="hero"></canvas><canvas class="hero low"></canvas></div><h2></h2><p></p><small></small><button class="big" id="go"></button><button class="big" id="go2">Deck-builder mode</button><small>Deck-builder mode: every action is a card. Draw 5 a turn, spend 3 energy, and build your deck as you go.</small>`;
  const cs=o.querySelectorAll('canvas'),ag=G&&G.over?age():2;hero(cs[0],'cam'+ag);hero(cs[1],'tom'+ag);
  o.querySelector('h2').textContent=h;o.querySelector('p').textContent=p;o.querySelector('small').textContent=s;
- const g=$('go');g.textContent=btn;g.onclick=start;g.focus({preventScroll:true})}
-function start(){if(G&&G.over)newRun();started=true;$('ov').hidden=true;if(!G.introDone){G.introDone=1;mode='story';talk(STORY.intro).then(showMap)}else showMap()}
+ const g=$('go');g.textContent=btn;g.onclick=()=>start(0);$('go2').onclick=()=>start(1);g.focus({preventScroll:true})}
+function start(dk){if(G&&G.over)newRun();if(!G.introDone)G.deck=dk?DK_START.slice():null;started=true;$('ov').hidden=true;if(!G.introDone){G.introDone=1;mode='story';talk(STORY.intro).then(showMap)}else showMap()}
 function hero(c,k){const s=SP[k];if(!s)return;c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0)}
 function portrait(id,k){const s=SP[k],c=$(id);if(!s||c.dataset.k===k)return;c.dataset.k=k;const g=c.getContext('2d');g.clearRect(0,0,112,112);
  if(s.kind==='tall'){const sw=s.width*.46,sy=s.top*s.height-6;g.drawImage(s,(s.width-sw)/2,sy,sw,sw,0,0,112,112)}else{const sh=s.height*.8;g.drawImage(s,(s.width-sh)/2,s.height-sh-s.height*.05,sh,sh,0,0,112,112)}}
@@ -1551,7 +1664,7 @@ function ui(){if(!G)return;const c=G.cam,t=G.tom,ag=age();
  $('cst').textContent=`Atk ${c.a} · Def ${c.d} · ${c.wpn.n}, ${c.arm.n}`;
  $('thp').style.width=Math.max(0,t.hp/t.mhp*100)+'%';$('thpt').textContent=t.ko?'Knocked out':`${Math.max(0,t.hp)} / ${t.mhp}`;$('tst').textContent=`Atk ${t.a} · Def ${t.d}`+(tpUnl().length?` · ${tpUnl().map(q=>q.n).join(', ')}`:'');$('tomCard').classList.toggle('ko',!!t.ko);
  {const kk=G.keys||[],el=$('kit');if(el)el.innerHTML=kk.length?kk.map(k=>`<div>${kicon(k)}<span><b>${KEY[k].n}</b><em>${KEY[k].d}</em></span></div>`).join(''):'<p class="empty">None yet. Explore Port Ellis to find them.</p>'}$('meta').innerHTML=`<span>District <b>${G.depth}</b> of ${LAST}</span><span class="g">Tings <b>${G.gold}</b></span><span>Crooks stopped <b>${G.kills}</b></span>`;
- $('pw').innerHTML=`<div><span><b>${c.wpn.n}</b> · ${c.wpn.sd}</span><span>+${c.wpn.b}</span></div><p class="hint" style="margin:.3em 0 0">New weapons come from Officer Lauren between districts.</p>`;
+ $('pw').innerHTML=deckSide()+`<div><span><b>${c.wpn.n}</b> · ${c.wpn.sd}</span><span>+${c.wpn.b}</span></div><p class="hint" style="margin:.3em 0 0">New weapons come from Officer Lauren between districts.</p>`;
  const ks=ORDER.filter(k=>c.inv.includes(k));
  $('inv').innerHTML=ks.length?ks.map(k=>`<button data-k="${k}" ${mode!=='map'||!(k==='potion'||k==='treat'||k==='medkit')?'disabled':''}><span>${ITEM[k].n} ×${c.inv.filter(x=>x===k).length}</span><em>${ITEM[k].d}</em></button>`).join(''):'<p class="empty">Nothing yet.</p>';
  renderLog()}
