@@ -35,7 +35,7 @@ CSS='''
 .cmd .en{display:flex;align-items:center;gap:10px;font:600 15px Oswald,sans-serif;color:var(--mute)}.cmd .orb{display:flex;align-items:baseline;justify-content:center;padding-top:9px;box-sizing:border-box;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a8,#ffb820 60%,#a86a00);color:#1a1205;font:700 22px Oswald,sans-serif;box-shadow:0 0 14px rgba(255,200,60,.45)}.cmd .orb small{font-size:12px}
 .cmd .piles{margin:0;color:var(--mute);font-size:13.5px}.cmd .piles b{color:var(--ink)}.dkb{display:flex;gap:6px;margin-top:auto}.dkb button{flex:1;justify-content:center}.cmd .endt{background:#3a1a24;border-color:var(--acc);font-weight:700}
 .er .int{font-style:normal;color:#ffb3c0}.ov #go2{background:#2a1f45;border-color:#c77dff}
-.dkl{font-size:13.5px;color:var(--mute)}.dkl summary{cursor:pointer;color:var(--ink);font-weight:700}.dkl div{display:flex;justify-content:space-between;padding:1px 4px}
+.rlc{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:min(100%,700px)}.rlc button{flex:1 1 180px;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 12px;border-color:var(--rc);box-shadow:inset 0 0 0 1px var(--rc)}.rlc em{font-style:normal;font-weight:400;color:var(--mute);font-size:13.5px}\n.dkl .rl{display:flex;gap:8px;align-items:flex-start;justify-content:flex-start;padding:3px 0}.dkl .rl b{color:var(--ink)}.relic{flex:none}.cmd .rls{display:flex;flex-wrap:wrap;gap:4px}\n.dkl{font-size:13.5px;color:var(--mute)}.dkl summary{cursor:pointer;color:var(--ink);font-weight:700}.dkl div{display:flex;justify-content:space-between;padding:1px 4px}
 @media(max-width:640px){.hand{--cw:118px}.hand .dcard{--cw:118px}}
 '''
 rep('</style></head><body>',CSS+'</style></head><body>')
@@ -59,11 +59,22 @@ rep('if(a===G.cam&&B.rage)d*=1.4;','if(a===G.cam&&B.rage)d*=1.4;if(!a.enemy&&B.c
 rep('if(nu)say(',"if(nu&&G.deck){G.deck.push('t_'+nu.id);say(`${nu.n} was added to the deck.`,'lvl')}if(nu)say(")
 # card reward after a won fight
 rep('const after=kind','let after=kind')
-rep('const fin=()=>{B=null;msg(',"if(G.deck&&kind!=='boss'){const a0=after;after=()=>cardReward(kind,a0)}const fin=()=>{B=null;msg(")
+rep('const fin=()=>{B=null;msg(',"if(G.deck&&kind!=='boss'){const a0=after;after=()=>cardReward(kind,kind==='elite'||kind==='rival'||kind==='showdown'?()=>relicReward(kind,a0):a0)}const fin=()=>{B=null;msg(")
 # mode choice on the title and game-over screens
 rep('<button class="big" id="go"></button>','<button class="big" id="go"></button><button class="big" id="go2">Deck-builder mode</button><small>Deck-builder mode: every action is a card. Draw 5 a turn, spend 3 energy, and build your deck as you go.</small>')
 rep('g.onclick=start;','g.onclick=()=>start(0);$(\'go2\').onclick=()=>start(1);')
-rep('function start(){if(G&&G.over)newRun();','function start(dk){if(G&&G.over)newRun();if(!G.introDone)G.deck=dk?DK_START.slice():null;')
-rep("$('pw').innerHTML=`","$('pw').innerHTML=deckSide()+`")
+rep('function start(){if(G&&G.over)newRun();','function start(dk){if(G&&G.over)newRun();if(!G.introDone){G.deck=dk?DK_START.slice():null;G.relics=dk?["flask"]:null}')
+rep('<h3>Weapon</h3><div class="pw" id="pw"></div>','<div id="dks"></div><h3>Weapon</h3><div class="pw" id="pw"></div>')
+rep("$('pw').innerHTML=`","{const ds=$('dks');if(ds)ds.innerHTML=deckSide()}$('pw').innerHTML=`")
+# deck mode is harder: no free heal after fights (cafés and items still heal), and tougher crooks
+rep("{const hf=.3+(G.perk.heal||0);","{if(G.deck)dkWin();const hf=(G.deck?0:.3)+(G.perk.heal||0);")
+# relics
+rep("G.kills++;","G.kills++;if(G.deck&&B&&B.dk&&hasR('rball')){dkDraw(1);rPop(G.cam,'rball')}")
+rep("(G.perk.pack||hasK('bandana'))&&!B.revived","(G.perk.pack||hasK('bandana')||hasR('pouch'))&&!B.revived")
+rep("hp=Math.round(e.hp*sc*(boost?1.4:1));","hp=Math.round(e.hp*sc*(boost?1.4:1)*(G.deck?DK.hpx:1));")
+rep("return{...e,name:(boost?'the tough ':'the ')+e.n,hp,mhp:hp,a:e.a+","return{...e,name:(boost?'the tough ':'the ')+e.n,hp,mhp:hp,a:(G.deck?DK.atk+(d>=3?1:0):0)+e.a+")
+# levelling up in deck mode raises max health but only heals the amount gained
+rep("c.lvl++;c.mhp+=7;c.hp=c.mhp;","c.lvl++;c.mhp+=7;c.hp=G.deck?c.hp+7:c.mhp;")
+rep("if(c.lvl%3===0)t.d++;t.hp=t.mhp;","if(c.lvl%3===0)t.d++;t.hp=G.deck?(t.ko?0:t.hp+5):t.mhp;")
 open(p,'w').write(src)
 print('ok',len(src))

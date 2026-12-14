@@ -3,7 +3,7 @@
 // team draws a hand each turn and spends energy to play cards. Cards reuse the
 // classic battle actions (doAct) so animations, weapon specials and damage maths
 // stay in one place.
-const DK={energy:3,draw:5,hand:10};
+const DK={energy:3,draw:5,hand:10,hpx:1.25,atk:1};// hpx/atk: crooks are tougher in deck mode
 const DK_START=['strike','strike','strike','strike','defend','defend','defend','defend','bite','bite','guard','bark'];
 const DK_TY={atk:'Attack',skl:'Skill',pow:'Power'};
 const dkBlk=n=>n+Math.floor(G.depth/2);
@@ -77,9 +77,9 @@ function fanHand(hd){const cs=[...hd.querySelectorAll('.dcard')],n=cs.length;if(
  cs.forEach((el,i)=>{const m=i-(n-1)/2;el.style.marginLeft=i?ov+'px':'0';el.style.setProperty('--rot',(m*Math.min(4,24/n)).toFixed(2)+'deg');el.style.setProperty('--dy',(Math.abs(m)**2*Math.min(3,12/n)).toFixed(1)+'px');el.style.zIndex=10+i})}
 
 function dkTurn(){const k=B.dk||(B.dk={pile:dkShuf(G.deck),hand:[],disc:[],exh:[],en:0,turn:0});
- B.cd=B.cd||{};k.turn++;k.en=DK.energy;B.busy=false;B.act=G.cam;B.menu='hand';B.pendCard=null;
+ B.cd=B.cd||{};k.turn++;k.en=dkMaxEn();k.atk=0;B.busy=false;B.act=G.cam;B.menu='hand';B.pendCard=null;
  for(const p of party())p.blk=0;
- dkDraw(DK.draw);
+ dkDraw(DK.draw);dkRelicTurn(k);
  const tgs=()=>[G.cam,G.cam,...(!G.tom.ko?[G.tom,G.tom]:[]),...(B.buddy?[B.buddy]:[])];
  for(const e of alive())e.itg=pick(tgs());
  renderBattleUI()}
@@ -91,14 +91,14 @@ function dkPick(i){if(!dkCan(B.dk.hand[i]))return;const c=CARD[B.dk.hand[i]],al=
 async function dkPlay(i,tg){const k=B.dk,id=k.hand[i],c=CARD[id];B.pendCard=null;B.menu='hand';if(!dkCan(id))return renderBattleUI();
  k.en-=c.c;k.hand.splice(i,1);B.busy=true;renderBattleUI();
  say(`${c.own==='cam'?'Cam':'Thomas'} plays ${cname(id)}.`,'dim');
- try{await c.f(tg)}catch(err){console.error('card',id,err)}
+ try{await c.f(tg);if(B&&!B.over&&alive().length)await dkRelicPlayed(c)}catch(err){console.error('card',id,err)}
  if(!B||B.over)return;(c.x?k.exh:k.disc).push(id);
  if(G.cam.hp<=0){G.cam.hp=0;B.over=true;end(false,'his own recklessness');return}
  ui();if(await checkEnd())return;B.busy=false;renderBattleUI()}
 function dkItem(key){if(!B||B.busy)return;B.busy=true;B.menu='hand';renderBattleUI();
  (async()=>{await doAct(G.cam,{t:'item',k:key});if(!B||B.over)return;ui();if(await checkEnd())return;B.busy=false;renderBattleUI()})()}
 function dkEnd(){if(!B||B.busy||!B.dk)return;const k=B.dk;k.disc.push(...k.hand);k.hand=[];B.pendCard=null;B.menu='hand';
- B.cmds={};if(B.beast&&!G.tom.ko&&alive().length)B.cmds.tom={t:'attack',target:pick(alive())};say('End of turn. The crooks make their move.','dim');resolve()}
+ dkRelicEnd();B.cmds={};if(B.beast&&!G.tom.ko&&alive().length)B.cmds.tom={t:'attack',target:pick(alive())};say('End of turn. The crooks make their move.','dim');resolve()}
 function deckUI(cm){const k=B.dk,hd=$('hand');if(!k){cm.innerHTML='';return}
  const items=[];let html='';
  if(B.menu==='target'){const c=CARD[k.hand[B.pendCard]];html=`<p class="who">${cname(k.hand[B.pendCard])}: choose a crook</p>`;
@@ -107,7 +107,7 @@ function deckUI(cm){const k=B.dk,hd=$('hand');if(!k){cm.innerHTML='';return}
  else if(B.menu==='items'){html=`<p class="who">Pack (free to use)</p>`;
   for(const key of ORDER.filter(x=>G.cam.inv.includes(x)))items.push({l:ITEM[key].n+' ×'+G.cam.inv.filter(x=>x===key).length,e:ITEM[key].d,dis:(key==='scroll'&&(B.kind==='showdown'||B.kind==='boss'||B.kind==='rival'))||(key==='treat'&&G.tom.hp>=G.tom.mhp&&!G.tom.ko)||(key==='bone'&&B.bone>0)||(key==='cola'&&B.rage>0),f:()=>dkItem(key)});
   items.push({l:'Back',f:()=>{B.menu='hand';renderBattleUI()}})}
- else{html=`<div class="en"><span class="orb">${k.en}<small>/${DK.energy}</small></span><span>Energy</span></div><p class="piles">Draw pile <b>${k.pile.length}</b> · Discard <b>${k.disc.length}</b>${k.exh.length?` · Exhausted <b>${k.exh.length}</b>`:''}</p>`;
+ else{html=`<div class="en"><span class="orb">${k.en}<small>/${dkMaxEn()}</small></span><span>Energy</span></div><p class="piles">Draw pile <b>${k.pile.length}</b> · Discard <b>${k.disc.length}</b>${k.exh.length?` · Exhausted <b>${k.exh.length}</b>`:''}</p>`+((G.relics||[]).length?`<div class="rls">${G.relics.map(id=>`<span title="${RELIC[id].n}: ${RELIC[id].d}">${relicIcon(id,24)}</span>`).join('')}</div>`:'');
   if(B.busy)html+=`<p class="busy">${B.over?'':'Watch the fight…'}</p>`}
  cm.innerHTML=html+items.map((it,i)=>`<button data-i="${i}" ${it.dis?'disabled':''}><span>${i+1}. ${it.l}</span>${it.e?`<em>${it.e}</em>`:''}</button>`).join('')+(B.menu==='hand'?`<div class="dkb"><button id="dkItems" ${B.busy||!G.cam.inv.length?'disabled':''}>Items (${G.cam.inv.length})</button><button id="dkEnd" class="endt" ${B.busy?'disabled':''}>End turn (E)</button></div>`:'');
  cm.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>items[+b.dataset.i].f());
@@ -117,15 +117,66 @@ function deckUI(cm){const k=B.dk,hd=$('hand');if(!k){cm.innerHTML='';return}
  hd.querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>dkPick(+b.dataset.c));
  B.items=B.menu==='hand'?k.hand.map((id,i)=>({l:cname(id),dis:!dkCan(id),f:()=>dkPick(i)})):items}
 // Card reward after a won fight: pick one of three cards, or skip.
-function dkOffer(kind){const w=kind==='fight'?[60,30,10]:[40,40,20],out=[];
- for(let n=0;n<60&&out.length<3;n++){let r=R(100),t=1;if(r>=w[0])t=r<w[0]+w[1]?2:3;const pool=DK_POOL.filter(k=>CARD[k].r===t&&!out.includes(k));if(pool.length)out.push(pick(pool))}return out}
+function dkOffer(kind){const w=kind==='fight'?[60,30,10]:[40,40,20],out=[],nc=hasR('map')?4:3;
+ for(let n=0;n<60&&out.length<nc;n++){let r=R(100),t=1;if(r>=w[0])t=r<w[0]+w[1]?2:3;const pool=DK_POOL.filter(k=>CARD[k].r===t&&!out.includes(k));if(pool.length)out.push(pick(pool))}return out}
 function cardReward(kind,after){const opts=dkOffer(kind);G.cr={opts,after};mode='reward';const o=$('ov');o.hidden=false;
- o.innerHTML=`<h2>Add a card</h2><p>Cam and Thomas learned something in that fight. Add one card to the deck, or skip to keep it lean.</p><div class="dkr">${opts.map((id,i)=>cardHTML(id,i,{attr:`data-i="${i}"`,key:i+1,note:['','Common','Uncommon','Rare'][CARD[id].r]})).join('')}</div><small>Deck: ${G.deck.length} cards. Press 1, 2 or 3, or S to skip.</small><button id="dkSkip">Skip</button>`;
+ o.innerHTML=`<h2>Add a card</h2><p>Cam and Thomas learned something in that fight. Add one card to the deck, or skip to keep it lean.</p><div class="dkr">${opts.map((id,i)=>cardHTML(id,i,{attr:`data-i="${i}"`,key:i+1,note:['','Common','Uncommon','Rare'][CARD[id].r]})).join('')}</div><small>Deck: ${G.deck.length} cards. Press 1 to ${opts.length}, or S to skip.</small><button id="dkSkip">Skip</button>`;
  o.querySelectorAll('.dkr button').forEach(b=>b.onclick=()=>takeCard(+b.dataset.i));$('dkSkip').onclick=()=>takeCard(-1);o.querySelector('.dkr button').focus({preventScroll:true})}
 function takeCard(i){const r=G.cr;if(!r)return;G.cr=null;const id=r.opts[i];if(id){G.deck.push(id);say(`Added ${cname(id)} to the deck.`,'lvl')}$('ov').hidden=true;ui();r.after()}
-function deckSide(){if(!G.deck)return'';const n={};for(const id of G.deck)n[id]=(n[id]||0)+1;
- return`<details class="dkl"><summary>Deck · ${G.deck.length} cards</summary>${Object.keys(n).map(id=>`<div><span>${cname(id)}</span><span>×${n[id]}</span></div>`).join('')}</details>`}
+function deckSide(){if(!G.deck)return'';return relicSide()+deckList()}
+function deckList(){const n={};for(const id of G.deck)n[id]=(n[id]||0)+1;
+ return`<h3>Deck</h3><details class="dkl"><summary>${G.deck.length} cards</summary>${Object.keys(n).map(id=>`<div><span>${cname(id)}</span><span>×${n[id]}</span></div>`).join('')}</details>`}
 addEventListener('resize',()=>{const h=$('hand');if(h&&!h.hidden)fanHand(h)});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||DLG)return;const k=e.key.toLowerCase();
- if(G&&G.cr&&!$('ov').hidden){if(/^[123]$/.test(k)){e.preventDefault();takeCard(+k-1)}else if(k==='s'){e.preventDefault();takeCard(-1)}return}
+ if(G&&G.cr&&!$('ov').hidden){if(/^[1-4]$/.test(k)&&G.cr.opts[+k-1]){e.preventDefault();takeCard(+k-1)}else if(k==='s'){e.preventDefault();takeCard(-1)}return}
  if(mode==='battle'&&G&&G.deck&&B&&B.dk&&!B.busy&&$('ov').hidden){if(k==='e'){e.preventDefault();dkEnd()}else if(k==='i'&&B.menu==='hand'&&G.cam.inv.length){e.preventDefault();B.menu='items';renderBattleUI()}}});
+// ---------- Relics: passive boosts that last the whole deck run ----------
+// t: 0 starter, 1 common, 2 uncommon, 3 boss (offered after a district showdown). g: icon glyph.
+const RELIC={
+ flask:{n:"Gran's Flask",t:0,g:'cup',d:'After each fight, Cam heals 6 and Thomas heals 4.'},
+ hivis:{n:'Hi-Vis Vest',t:1,g:'shield',d:'Cam starts each fight with 6 block.'},
+ chew:{n:'Chew Toy',t:1,g:'paw',d:'Thomas starts each fight with 6 block.'},
+ toy:{n:'Squeaky Toy',t:1,g:'star',d:'Draw 2 extra cards on the first turn of each fight.'},
+ tape:{n:'Knuckle Tape',t:1,g:'fist',d:'Cam +2 attack.',on:()=>{G.cam.ba+=2;equip()}},
+ collar:{n:'Spiked Collar',t:1,g:'jaw',d:'Thomas +2 attack and +6 max health.',on:()=>{const t=G.tom;t.a+=2;t.mhp+=6;t.hp+=6}},
+ gym:{n:'Gym Membership',t:1,g:'heart',d:'Cam +10 max health.',on:()=>{G.cam.mhp+=10;G.cam.hp+=10}},
+ thermos:{n:'Thermos',t:2,g:'cup',d:'Every third turn, gain 1 extra energy.'},
+ sock:{n:'Old Sock',t:2,g:'cloud',d:'At the start of each fight, every crook is poisoned for 2 turns.'},
+ whistle:{n:'Dog Whistle',t:2,g:'sound',d:'When Cam and Thomas play their third attack in a turn, Thomas bites a random crook for free.'},
+ rball:{n:'Tennis Ball',t:2,g:'orb',d:'Whenever a crook is knocked out, draw 1 card.'},
+ pouch:{n:'Bacon Pouch',t:2,g:'heart',d:'At the end of each turn, Thomas heals 2. Once per fight, Thomas gets back up when knocked out.'},
+ map:{n:'Street Map',t:2,g:'speed',d:'Card rewards offer 4 cards instead of 3.'},
+ can:{n:'Energy Can',t:3,g:'bolt',d:'Gain 1 extra energy every turn.'},
+ shades:{n:'Mirrored Shades',t:3,g:'star',d:'Draw 1 extra card every turn.'},
+ riot:{n:'Riot Shield',t:3,g:'shield',d:'Cam starts every turn with 4 block.'}};
+const hasR=id=>!!(G&&G.relics&&G.relics.includes(id));
+const RT=['#e8c79a','#a9b1bd','#5fb0f0','#f0c24a'];
+const relicIcon=(id,sz=34)=>{const r=RELIC[id];return`<svg class="relic" width="${sz}" height="${sz}" viewBox="-4 -4 32 32" aria-hidden="true"><circle cx="12" cy="12" r="15" fill="#151a28" stroke="${RT[r.t]}" stroke-width="2"/><path d="${GLY[r.g]||GLY.star}" fill="${r.g==='rope'?'none':RT[r.t]}" stroke="${r.g==='rope'?RT[r.t]:'#000'}" stroke-width="${r.g==='rope'?2:.6}" transform="translate(2.4 2.4) scale(.8)"/></svg>`};
+const dkMaxEn=()=>DK.energy+(hasR('can')?1:0);
+const rPop=(e,id,c='#ffd34d')=>pop(e,RELIC[id].n,c);
+function giveRelic(id){G.relics=G.relics||[];if(!id||G.relics.includes(id))return;G.relics.push(id);const r=RELIC[id];if(r.on)r.on();say(`New relic: ${r.n}. ${r.d}`,'lvl');ui()}
+function rollRelic(tier){const own=G.relics||[];let pool=Object.keys(RELIC).filter(k=>!own.includes(k)&&(tier===3?RELIC[k].t===3:RELIC[k].t===1||RELIC[k].t===2));
+ if(tier!==3&&R(100)<35){const un=pool.filter(k=>RELIC[k].t===2);if(un.length)pool=un}
+ if(!pool.length)pool=Object.keys(RELIC).filter(k=>!own.includes(k)&&RELIC[k].t>0);return pool.length?pick(pool):null}
+// start of a deck turn: relics that fire on the first turn or every turn
+function dkRelicTurn(k){const c=G.cam,t=G.tom;
+ if(k.turn===1){
+  if(hasR('hivis')){dkGain(c,6);rPop(c,'hivis')}
+  if(hasR('chew')&&!t.ko){dkGain(t,6)}
+  if(hasR('toy'))dkDraw(2);
+  if(hasR('sock')){B.poison=Math.max(B.poison||0,2);B.fire=0;for(const e of alive())pop(e,'Stinky!','#a8ff60');say('The Old Sock stinks out the street. Every crook is poisoned.','good')}}
+ if(hasR('riot'))dkGain(c,4);
+ if(hasR('thermos')&&k.turn%3===0){k.en++;rPop(c,'thermos')}
+ if(hasR('shades'))dkDraw(1)}
+function dkRelicEnd(){const t=G.tom;if(hasR('pouch')&&!t.ko&&t.hp<t.mhp){t.hp=Math.min(t.mhp,t.hp+2);pop(t,'+2','#9ee6b0')}}
+async function dkRelicPlayed(c){if(c.ty!=='atk')return;B.dk.atk=(B.dk.atk||0)+1;
+ if(B.dk.atk===3&&hasR('whistle')&&!G.tom.ko&&alive().length){rPop(G.tom,'whistle');await doAct(G.tom,{t:'attack',target:pick(alive())})}}
+function dkWin(){const c=G.cam,t=G.tom;if(hasR('flask')){c.hp=Math.min(c.mhp,c.hp+6);if(!t.ko)t.hp=Math.min(t.mhp,t.hp+4);say("A swig from Gran's Flask. Cam heals 6 and Thomas heals 4.",'good')}}
+function relicReward(kind,after){const boss=kind==='showdown',opts=[];for(let i=0;i<(boss?3:1);i++){const id=rollRelic(boss?3:1);if(id&&!opts.includes(id)){opts.push(id);G.relics=G.relics||[];G.relics.push('__'+id)}}
+ G.relics=(G.relics||[]).filter(x=>!x.startsWith('__'));if(!opts.length)return after();
+ G.rr={opts,after};mode='reward';const o=$('ov');o.hidden=false;
+ o.innerHTML=`<h2>${boss?'Choose a relic':'Relic found'}</h2><p>${boss?'The district boss dropped a stash. Pick one relic to keep for the rest of the run.':'Something shiny was left behind after the fight. It stays with you for the rest of the run.'}</p><div class="rlc">${opts.map((id,i)=>`<button data-i="${i}" style="--rc:${RT[RELIC[id].t]}">${relicIcon(id,64)}<b>${opts.length>1?i+1+'. ':''}${RELIC[id].n}</b><em>${RELIC[id].d}</em></button>`).join('')}</div><small>${opts.length>1?'Press 1, 2 or 3, or click.':'Press Enter or click to take it.'}</small>`;
+ o.querySelectorAll('.rlc button').forEach(b=>b.onclick=()=>takeRelic(+b.dataset.i));o.querySelector('.rlc button').focus({preventScroll:true})}
+function takeRelic(i){const r=G.rr;if(!r||!r.opts[i])return;G.rr=null;giveRelic(r.opts[i]);$('ov').hidden=true;ui();r.after()}
+function relicSide(){if(!G.deck||!G.relics||!G.relics.length)return'';return`<h3>Relics</h3><div class="dkl">${G.relics.map(id=>`<div class="rl">${relicIcon(id,26)}<span><b>${RELIC[id].n}</b> ${RELIC[id].d}</span></div>`).join('')}</div>`}
+addEventListener('keydown',e=>{if(!G||!G.rr||$('ov').hidden||DLG)return;if(/^[123]$/.test(e.key)&&G.rr.opts[+e.key-1]){e.preventDefault();takeRelic(+e.key-1)}});

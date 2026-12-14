@@ -80,6 +80,9 @@ Pick **Deck-builder mode** on the title screen to play a run where every action 
 - Pack items are free to use, like potions.
 - After every won fight, add one of three cards to the deck, or skip.
 
+- Deck mode is harder than classic: crooks have more health and hit a little harder, there is no free heal after fights (cafés, items and relics still heal), and levelling up raises max health without a full heal.
+- **Relics** last for the whole run. You start with Gran's Flask (a small heal after each fight). Elite and rival fights drop a relic, and each district showdown lets you pick one of three rare relics, such as the Energy Can (+1 energy every turn).
+
 The starting deck is 4 Strike, 4 Defend, 2 Bite, 1 Guard and 1 Bark. Keys: `1` to `9` play a card, `E` ends the turn, `I` opens the pack.
 
 ## Controls
