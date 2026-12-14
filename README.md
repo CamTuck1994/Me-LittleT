@@ -2,6 +2,8 @@
 
 A turn-based crime-fighting RPG you play in the browser. Cam and his English bulldog Thomas ("Little T") pick their route through eight rainy city districts, fight crooks in turn-based battles, grow up together along the way, and take down the Kingpin to win.
 
+See [BUILD_LOG.md](BUILD_LOG.md) for a dated history of how the game was built.
+
 ## Story
 
 Port Ellis, a rainy Tuesday. Young Cam is out walking his puppy Thomas when Little T sniffs out a glowing necklace. It's "Project Daydream", a stolen prototype that makes things real, but it only wakes up for a police badge. Across town, the Kingpin Victor Vane wants it back, and tonight every crook in the city works for him.
