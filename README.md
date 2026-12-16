@@ -88,6 +88,8 @@ npm test
 
 **Reading the results:** sign in to GitHub, click the Tests badge at the top of this page, then the newest run. The short report is on that page. **Open the report with pictures** shows every test step by step, with a picture of each step for desktop and phone, whether it passed or failed. It is kept for 30 days. To make one on your own computer, run `npm test`, then `npm run report`, and open `test-report.html`.
 
+**Visual defects:** every step also checks that no text is cut off, overlapping or off the screen. If a run on `main` fails, each failed test is raised as an issue with its steps, what was expected and what happened. A test that already has an open issue is not raised twice.
+
 **Adding a test:** write each step as `step(page, 'what you do and what should happen', ...)`. The words and picture appear in the report automatically.
 
 `npm run watch` opens a window where you can run tests and see each step. The tests use fixed random numbers and fast animations, so a fight plays out the same way each time. They don't change the game file.
