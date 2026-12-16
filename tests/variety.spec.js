@@ -254,6 +254,7 @@ test('every weapon can be used in a fight', async ({ page }) => {
 test('Cam\'s moves and Thomas\'s powers all work', async ({ page }) => {
   await step(page, 'Start a new run. Check only the first move is unlocked', async () => {
     await startRun(page);
+    await noLuck(page);
     await fightWith(page, ['orc']);
     await state(page, () => { G.charge = 100; renderBattleUI(); });
     await command(page, 'Moves').click();
