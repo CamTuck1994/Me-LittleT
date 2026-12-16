@@ -52,7 +52,7 @@ button:hover:not(:disabled){border-color:var(--mute)}button:focus-visible{outlin
 .node.elite b,.node.showdown b,.node.boss b{color:var(--acc)}.node.rival b{color:#c77dff}.node.rival{border-color:#5a3a80}
 .hint{color:var(--mute);font-size:14px;margin:0;text-shadow:0 1px 4px #000}
 /* battle menu */
-.bui{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.2fr);gap:10px;margin-top:10px}
+.bui{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);gap:10px;margin-top:10px}
 .bp{background:linear-gradient(#182136,#0e1422);border:2px solid #34446a;border-radius:10px;padding:10px 12px;min-height:150px}
 .bp h4{font:600 13px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
 .er,.pr2{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;padding:3px 0}
@@ -63,7 +63,7 @@ button:hover:not(:disabled){border-color:var(--mute)}button:focus-visible{outlin
 .cmd{display:flex;flex-direction:column;gap:6px}
 .cmd .who{font:600 15px Oswald,sans-serif;color:#ffd34d;margin:0 0 2px}
 .cmd button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-height:38px;padding:6px 10px;font-size:15px;background:#121a2c;border-color:#2c3a5c}
-.cmd button em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.cmd button em{font-style:normal;font-weight:400;font-size:12.5px;line-height:1.3;color:var(--mute);text-align:right}
 .cmd button:hover:not(:disabled),.cmd button:focus-visible{border-color:#ffd34d;outline:none;background:#1c2742}
 .cmd .busy{color:var(--mute);font-size:14px;margin:0}
 /* side */
@@ -75,12 +75,12 @@ button:hover:not(:disabled){border-color:var(--mute)}button:focus-visible{outlin
 .bar{position:relative;height:16px;background:#0a0d14;border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--hp);transition:width .25s}
 .bar.t i{background:var(--tom)}.bar.x{height:6px}.bar.x i{background:var(--xp)}.bar.c i{background:linear-gradient(90deg,#2a7ad8,#5ff0ff)}
-.bar b{position:relative;font:700 12px/16px "Nunito Sans",sans-serif;padding-left:6px;white-space:nowrap}
+.bar b{display:block;position:relative;font:700 12px/16px "Nunito Sans",sans-serif;padding-left:6px;white-space:nowrap}
 .st{font-size:13px;color:var(--mute);margin-top:4px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);padding:0 2px}.meta b{color:var(--ink)}.meta .g{color:var(--gold)}
 h3{font:600 16px Oswald,sans-serif;margin:4px 2px 0;color:var(--mute)}
 .pw{font-size:13.5px;color:var(--mute);display:grid;gap:4px}.pw div{display:flex;justify-content:space-between;gap:8px}.pw b{color:var(--ink);font-weight:700}.pw .lk{opacity:.5}
-.inv{display:grid;gap:6px}.inv button{display:flex;justify-content:space-between;text-align:left;font-weight:600;font-size:14px;min-height:40px}.inv button em{font-style:normal;color:var(--mute);font-size:13px}
+.inv{display:grid;gap:6px}.inv button{display:flex;justify-content:space-between;gap:10px;text-align:left;font-weight:600;font-size:14px;min-height:40px}.inv button em{text-align:right;font-style:normal;color:var(--mute);font-size:13px}
 .empty{color:var(--mute);font-size:14px;margin:0 2px}
 .log{list-style:none;margin:10px 0 0;padding:10px 12px;background:var(--panel);border:2px solid var(--line);border-radius:10px;font-size:14px;min-height:96px;max-height:170px;overflow:auto;display:flex;flex-direction:column-reverse;gap:2px}
 .log li{opacity:.6}.log li:first-child{opacity:1}.log li:nth-child(2){opacity:.85}
@@ -96,10 +96,14 @@ kbd{font:600 12px ui-monospace,monospace;background:var(--panel);border:1px soli
 .dlg .nx{position:absolute;right:12px;bottom:6px;color:var(--mute);font-size:12px;animation:blink 1s infinite}
 .dlg .skip{position:absolute;top:-46px;right:14px;min-height:34px;padding:4px 12px;font-size:13px;background:rgba(14,18,28,.85)}
 @keyframes blink{50%{opacity:.3}}.dlg[hidden]{display:none}
-@media(max-width:640px){.dlg{padding:8px;gap:8px}.dlg .tx{padding:8px 10px;min-height:64px}.dlg .skip{top:-40px}}
+@media(max-width:640px){.dlg{padding:8px;gap:8px}.dlg .tx{padding:8px 10px;min-height:64px}.dlg .tx{padding-bottom:26px}.dlg .skip{top:-40px}}
 @media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side>h3,.side>.meta,.side>.inv,.side>.pw,.side>.empty{grid-column:1/-1}}
 @media(max-width:640px){.ov{position:fixed;z-index:20}.bui{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bui .cmd{grid-column:1/-1;order:-1}.bp{min-height:0}
- .boons,.shopl{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr)}.mapui{padding:8px;gap:6px}.node canvas{height:34px}.node{font-size:11px;padding:4px 2px}.node b{font-size:12px}.node span{display:none}.route{gap:5px}}
+ .boons,.shopl{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr)}.mapui{padding:8px;gap:6px}.node canvas{height:34px}.node{font-size:11px;padding:4px 2px}.node b{font-size:12px}.node span{display:none}.route{gap:5px}
+ /* The route map needs more height than the battle stage on a phone, so the stage grows to fit it. */
+ .stage:has(>.mapui:not([hidden])){aspect-ratio:auto}.stage:has(>.mapui:not([hidden]))>#cv{position:absolute;inset:0;object-fit:cover}.stage>.mapui:not([hidden]){position:relative;min-height:56.25vw}
+ /* Room for the longest speech and the skip button above it. */
+ .stage:has(>.dlg:not([hidden])){aspect-ratio:auto;height:max(56.25vw,250px)}.stage:has(>.dlg:not([hidden]))>#cv{object-fit:cover}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 .kit div{display:flex;gap:.6em;align-items:center;padding:.4em .6em;border:1px solid #2a3350;border-radius:8px;margin:.3em 0;background:#141a2c}.kit b{font-size:.92em}.kit em{display:block;font-style:normal;font-size:.8em;color:#9aa4b8}.kit .empty{color:#7a8296;font-size:.9em;margin:.2em 0}.encb{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:.4em}</style></head><body>
 <header><h1>Me and <span>Little T</span></h1><p>Cam and Thomas take back Port Ellis, one street fight at a time.</p></header>

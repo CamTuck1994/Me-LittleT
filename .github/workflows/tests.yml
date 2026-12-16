@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  issues: write   # lets a failed run on main raise its defects as issues
 
 jobs:
   playwright:
@@ -39,6 +40,13 @@ jobs:
         env:
           REPORT_URL: ${{ steps.pictures.outputs.artifact-url }}
         run: node scripts/report.js
+
+      - name: Raise defects as issues
+        if: ${{ failure() && github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+        env:
+          REPORT_URL: ${{ steps.pictures.outputs.artifact-url }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/raise-issues.js
 
       # Playwright's own report, with a replay of any failure, for developers.
       - uses: actions/upload-artifact@v7

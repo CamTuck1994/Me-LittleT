@@ -6,12 +6,18 @@ const AREAS = {
   'map.spec.js': 'Route map and healing',
   'battle.spec.js': 'Battles and powers',
   'progress.spec.js': 'Shop, bosses and winning',
+  'visual.spec.js': 'How it looks at every size',
 };
 const plain = s => (s || '').replace(/\u001b\[[0-9;]*m/g, '');
 
 // "Expected" and "what happened", pulled out of Playwright's technical message.
 const explain = error => {
   const find = word => (error.match(new RegExp(`^\\s*${word}[^:\\n]*:\\s*(.+)$`, 'm')) || [])[1];
+  // Visual defects arrive as a list: show them as plain sentences.
+  if (/nothing should be cut off/.test(error)) {
+    const found = [...error.matchAll(/^\s*\+\s+"(.+)",?$/gm)].map(m => m[1].replace(/\\"/g, '"'));
+    if (found.length) return { check: 'nothing should be cut off, overlapping or off the screen', expected: 'everything is readable', actual: found.join('; ') };
+  }
   const first = error.split('\n')[0].replace(/^Error:\s*/, ''), expected = find('Expected'), actual = find('Received');
   if (!expected || !actual) return { actual: first || 'The test stopped without giving a reason.' };
   return { check: first.startsWith('expect(') ? '' : first, expected, actual };
