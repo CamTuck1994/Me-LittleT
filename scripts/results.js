@@ -6,6 +6,7 @@ const AREAS = {
   'map.spec.js': 'Route map and healing',
   'battle.spec.js': 'Battles and powers',
   'progress.spec.js': 'Shop, bosses and winning',
+  'variety.spec.js': 'Crooks, items, weapons and upgrades',
   'visual.spec.js': 'How it looks at every size',
 };
 const plain = s => (s || '').replace(/\u001b\[[0-9;]*m/g, '');

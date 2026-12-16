@@ -21,7 +21,7 @@ else md += `# ✅ All ${r.checks.length} checks passed\n\n`;
 
 if (process.env.REPORT_URL) md += `### 🖼️ [Open the report with pictures](${process.env.REPORT_URL})\n\nEvery test, step by step, with a picture of each step.\n\n`;
 md += `**${r.count('passed')}** passed · **${failed.length}** failed · **${flaky.length}** passed on retry · **${r.count('skipped')}** not run · took ${r.seconds} seconds\n\n`;
-md += `${r.rows.length} tests, each run on: ${r.devices.join(' and ')}.\n\n`;
+md += `${r.rows.length} tests on ${r.devices.join(' and ')}. Tests of the game's rules run on desktop only, because the rules are the same on a phone.\n\n`;
 for (const e of r.problems) md += code(e);
 
 if (failed.length) {
@@ -44,7 +44,7 @@ if (flaky.length) md += '## Passed on the second try\n\nThese failed once, then 
 md += `## Results by area\n\n| Area | Tests | ${r.devices.map(name).join(' | ')} |\n| --- | --- | ${r.devices.map(() => '---').join(' | ')} |\n`;
 for (const a of r.areas) md += `| ${a.name} | ${a.rows.length} | ` + r.devices.map(d => {
   const ran = a.rows.filter(t => t.devices[d]), ok = ran.filter(t => ['passed', 'flaky'].includes(t.devices[d].status)).length;
-  return `${ok === ran.length ? '✅' : '❌'} ${ok} of ${ran.length}`;
+  return !ran.length ? 'Not needed' : `${ok === ran.length ? '✅' : '❌'} ${ok} of ${ran.length}`;
 }).join(' | ') + ' |\n';
 
 md += '\n## Every test and its steps\n\nSelect a test to see its steps.\n\n';

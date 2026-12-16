@@ -5,7 +5,8 @@ const inAFight = async page => {
   await goTo(page, 'fight');
   await expect(page.locator('#bui'), 'the battle menu should appear').toBeVisible();
 };
-const harmlessCrooks = page => state(page, () => { for (const e of B.en) { e.a = 0; e.hp = e.mhp = 500; } renderBattleUI(); });
+// They only use plain attacks, so nobody steals from the pack or runs off during a test.
+const harmlessCrooks = page => state(page, () => { for (const e of B.en) Object.assign(e, { a: 0, hp: 500, mhp: 500, tr: [], ps: null, next: 'hit' }); renderBattleUI(); });
 const nextRound = page => expect(page.locator('#cmd .who'), 'the next round should begin').toHaveText('Cam');
 
 test('winning a street fight gives XP and Tings, then returns to the map', async ({ page }) => {
@@ -28,9 +29,9 @@ test('winning a street fight gives XP and Tings, then returns to the map', async
 
 test('Cam chooses first, then Thomas', async ({ page }) => {
   await step(page, 'Start a new run and go to a street fight', () => inAFight(page));
-  await step(page, 'Check it is Cam\'s turn, with Attack, Items and Defend', async () => {
+  await step(page, 'Check it is Cam\'s turn, with Attack, Items, Defend and Moves', async () => {
     await expect(page.locator('#cmd .who')).toHaveText('Cam');
-    await expect(page.locator('#cmd button')).toHaveText([/Attack/, /Items/, /Defend/]);
+    await expect(page.locator('#cmd button')).toHaveText([/Attack/, /Items/, /Defend/, /Moves/]);
   });
   await step(page, 'Choose Defend for Cam', () => command(page, 'Defend').click());
   await step(page, 'Check it is Thomas\'s turn, with Bite, Bark, Guard and Powers', async () => {
