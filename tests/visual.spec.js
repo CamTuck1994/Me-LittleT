@@ -1,7 +1,8 @@
 // Opens the screens most likely to look wrong, at more sizes than the other tests.
 // Every step checks that nothing is cut off, overlapping or off the screen (see visual.js).
-const { test, step, expect, startRun, goTo, command, state } = require('./helpers');
+const { test, step, expect, startRun, goTo, command, state, fightWith } = require('./helpers');
 
+test.beforeEach(() => test.setTimeout(90_000));
 const SIZES = { desktop: [['laptop', 1024, 768], ['tablet', 768, 1024]], phone: [['small phone', 360, 740]] };
 const each = async (page, words, action) => {
   for (const [name, width, height] of SIZES[test.info().project.name]) {
@@ -57,4 +58,51 @@ test('a full pack is readable on the map and in battle', async ({ page }) => {
     await command(page, 'Powers').click();
   });
   await each(page, 'Look at the list of powers', () => expect(command(page, 'Beast Mode')).toBeVisible());
+});
+
+// The most that can be on screen at once, with the longest words.
+const packed = page => state(page, () => {
+  while (G.cam.lvl < 10) gainXp(need(G.cam.lvl));
+  G.cam.inv = [...ORDER]; G.own.wpn = [...WPN]; G.own.arm = [...ARM]; G.own.tg = [...TGEAR]; for (const k of Object.keys(KEY)) giveKey(k);
+  ui(); showMap();
+});
+
+test('a packed wardrobe and every key item are readable', async ({ page }) => {
+  await step(page, 'Start a new run with every weapon, outfit, item and key item', async () => { await startRun(page); await packed(page); });
+  await each(page, 'Look at the wardrobe, the pack and the key items', async () => {
+    await expect(page.locator('#fit')).toContainText('Party hat');
+    expect(await state(page, () => ['fit', 'inv', 'kit'].flatMap(id => { const r = [...document.getElementById(id).children].map(e => e.getBoundingClientRect()); return r.slice(1).filter((b, i) => b.top < r[i].bottom - 1); }).length), 'rows squashed on top of each other').toBe(0);
+  });
+});
+
+test('every new crook looks right and their plan is readable', async ({ page }) => {
+  await step(page, 'Start a new run and skip the story', () => startRun(page));
+  const crooks = await state(page, () => MON.map(e => e.s)), gangs = [];
+  for (let i = 0; i < crooks.length; i += 3) gangs.push(crooks.slice(i, i + 3));
+  const plans = await state(page, () => Object.keys(TRK));
+  for (const [i, gang] of gangs.entries()) await step(page, `Look at: ${(await page.evaluate(g => g.map(s => MON.find(e => e.s === s).n), gang)).join(', ')}`, async () => {
+    await fightWith(page, gang);
+    await page.evaluate(([plans, i]) => { B.en.forEach((e, j) => { e.next = plans[(i * 3 + j) % plans.length]; }); renderBattleUI(); }, [plans, i]);
+    await page.waitForTimeout(60);
+  });
+});
+
+test('a busy fight, the moves, the stash, the gym and the shop are readable', async ({ page }) => {
+  await step(page, 'Start a new run with everything, against three crooks with long plans', async () => {
+    await startRun(page); await packed(page); await fightWith(page, ['riot', 'gym', 'hog'], 'boom');
+    await state(page, () => { Object.assign(G.cam, { pois: 3, blind: 2, tangle: 2 }); Object.assign(B, { chilli: 3, mirror: 1, duck: 3, smoke: 2, tea: 4 }); G.charge = 100; setTwist(TWIST.find(t => t.id === 'crowd')); renderBattleUI(); });
+  });
+  await each(page, 'Look at the fight', () => expect(page.locator('#elist')).toContainText('hits you both'));
+  await step(page, 'Choose Moves', () => command(page, 'Moves').click());
+  await each(page, 'Look at the list of moves', () => expect(command(page, 'Showstopper')).toBeVisible());
+  await step(page, 'Open the stash', () => state(page, () => { G.own = { wpn: [WPN[0]], arm: [ARM[0]], tg: [] }; document.getElementById('bui').hidden = true; stash(showMap); }));
+  await each(page, 'Look at the prizes', () => expect(page.locator('.boons button')).toHaveCount(3));
+  await step(page, 'Open the gym', () => state(page, () => gym()));
+  await each(page, 'Look at the training choices', () => expect(page.locator('.boons button')).toHaveCount(3));
+  await step(page, 'Open the shop', () => state(page, () => { G.metDev = 1; G.keys = []; G.stock = makeStock(); openShop(); }));
+  await each(page, 'Look at the shop', async () => {
+    await expect(page.locator('#leave')).toBeVisible();
+    expect(await state(page, () => document.getElementById('ov').scrollTop = 0), 'start at the top').toBe(0);
+    await expect(page.locator('#ov h2'), 'the shop\'s name should be fully on screen').toBeInViewport({ ratio: 1 });
+  });
 });

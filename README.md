@@ -21,6 +21,8 @@ Each district has a route map. Choose where to go next:
 - **Corner shop**: spend Tings at Uncle Dev's.
 - **Late café**: heal up.
 - **Dark alley**: who knows?
+- **Crooks' stash**: win the fight, then choose one of three prizes.
+- **Back-street gym**: choose a free, permanent boost.
 - **Rival**: an optional, tougher fight. Each district has one, and beating them always drops a key item.
 - **Gang boss**: the district showdown.
 - **The Kingpin**: the final fight.
@@ -31,14 +33,34 @@ One life only. If Cam goes down, the run is over.
 
 Each of the eight districts has its own look, from the docks and the park to the market and the subway.
 
-Between stops you'll sometimes run into a random encounter: a short scene with two choices, each with its own risk or reward. You can also find key items, which are unique finds with a lasting perk for the rest of the run. You get at most one of each, such as the Lucky tennis ball (Thomas sometimes bites twice), the Hi-vis jacket (more defence and health) or Lauren's spare radio (she softens up every district boss).
+Between stops you'll sometimes run into a random encounter: a short scene with two or three choices, each with its own risk or reward. You can also find key items, which are unique finds with a lasting perk for the rest of the run. You get at most one of each, such as the Lucky tennis ball (Thomas sometimes bites twice), the Hi-vis jacket (more defence and health) or Lauren's spare radio (she softens up every district boss).
+
+## Crooks and their tricks
+
+There are 33 kinds of crook, plus rivals and bosses. Each has its own tricks, and you can see what every crook will do next before you choose. The mark over their head and the words under their name tell you:
+
+| Mark | Meaning | What helps |
+| --- | --- | --- |
+| Red `!!` | A huge hit, a hit on both of you, or an explosion | Defend, guard, or knock them out first |
+| Orange `!` | Stealing Tings or items, poison, paint in Cam's eyes, or tying him up | Knock a thief out to get your things back. Wet wipes, Deep Breath and Big Lick clean Cam up |
+| Blue shield | Guarding, dodging or shielding the gang | Hit someone else, or use a Haymaker or an air horn |
+| Green `+` | Healing, firing up the gang or calling for backup | Knock the helper out first |
+
+Some have a habit that is always on. Sludges split in two, hedgehogs hurt anyone who bites or punches them, crabs and riot shields bounce the first hit of each round, gym bros get back up once, and bin foxes run off with the loot after three rounds.
+
+Some street fights also have a twist, such as a power cut, a cheering crowd or wobbly scaffolding.
+
+## Wardrobe
+
+Weapons, armour for Cam and outfits for Thomas are yours to keep. Find them in shops, stashes, encounters and tough fights, and swap between them on the map. There are 35 weapons, 14 kinds of armour and 8 outfits for Thomas, and most have their own perk.
 
 ## Lauren's upgrades
 
 After each district, Officer Lauren offers three upgrades. Pick one. Each upgrade rolls a tier: Common, Uncommon, Rare or Epic. Higher tiers are bigger boosts, or better weapons.
 
-- **Weapons** replace whatever Cam is holding. There are lots to find, from the Star Shield and Steel Claws up to the Split-Soul Katana and Cosmic Gauntlet, and each has its own trick, like ricocheting, striking twice or hitting every crook.
+- **Weapons** go into the wardrobe. There are lots to find, from the Star Shield and Steel Claws up to the Split-Soul Katana and Cosmic Gauntlet, and each has its own trick, like ricocheting, striking twice or hitting every crook.
 - **Boosts** permanently raise attack, defence or health for both Cam and Thomas.
+- **Perks** change how you fight, such as hitting back when Cam defends, or a bark that hurts.
 
 ## Battle commands
 
@@ -49,6 +71,7 @@ After each district, Officer Lauren offers three upgrades. Pick one. Each upgrad
 | Attack | Hit a crook with his current weapon (bare fists to start) |
 | Items | Use something from the pack |
 | Defend | Take half damage this round |
+| Moves | Spend energy on a special move. Energy builds up as you fight |
 
 **Thomas**
 
@@ -65,10 +88,24 @@ After each district, Officer Lauren offers three upgrades. Pick one. Each upgrad
 | --- | --- | --- |
 | Howl | Level 2 | Cam and Thomas hit 30% harder and take less damage for 3 rounds |
 | Toxic Fart | Level 3 | Poisons every crook for 3 rounds |
+| Big Lick | Level 4 | Heals a third of Cam's health and cleans him up |
 | Zoomy Crash | Level 5 | Hits every crook hard |
+| Dig | Level 6 | Digs up a random item |
 | Beast Mode | Level 7 | Ultimate. Thomas bulks up and attacks on his own with huge stats for 3 rounds. Once per fight |
+| Slobber Shake | Level 8 | Crooks miss half the time for 2 rounds |
+| Fetch | Level 10 | Takes the toughest crook's weapon, so they hit softer |
 
 Powers need a few rounds to recharge after use.
+
+## Cam's moves
+
+| Move | Unlocks | Energy | Effect |
+| --- | --- | --- | --- |
+| Haymaker | Level 1 | 40 | Double damage, smashes through guards |
+| Deep Breath | Level 2 | 45 | Heals a third of his health and cleans him up |
+| Whirlwind | Level 4 | 55 | Hits every crook |
+| Double Team | Level 6 | 65 | Cam and Thomas hit together |
+| Showstopper | Level 9 | 100 | An enormous hit that stuns |
 
 ## Controls
 
@@ -78,7 +115,7 @@ In story scenes, click or press `Enter` or `Space` to move on, and `Esc` to skip
 
 ## Automated tests
 
-Playwright tests in `tests/` run at desktop and phone sizes on every push to `main` and every pull request (`.github/workflows/tests.yml`). They cover loading, the story, the route map, battles, items, Thomas's powers, the shop, district bosses, winning and losing.
+Playwright tests in `tests/` run at desktop and phone sizes on every push to `main` and every pull request (`.github/workflows/tests.yml`). They cover loading, the story, the route map, battles, items, Thomas's powers, the shop, district bosses, winning and losing, plus every crook's trick, item, weapon, outfit, move, upgrade and encounter. Tests of the game's rules run on desktop only, because the rules are the same on a phone.
 
 ```
 npm install

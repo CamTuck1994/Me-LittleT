@@ -10,7 +10,7 @@ const { readFileSync } = require('fs');
 const path = require('path');
 const visual = require('./visual');
 
-const HOOK = "for (const [k, get] of Object.entries({ G: () => G, B: () => B, mode: () => mode, DLG: () => DLG, STORY: () => STORY, RIV: () => RIV, need: () => need })) Object.defineProperty(window, k, { get, configurable: true });";
+const HOOK = "for (const [k, get] of Object.entries({ G: () => G, B: () => B, mode: () => mode, DLG: () => DLG, STORY: () => STORY, RIV: () => RIV, need: () => need, MON: () => MON, WPN: () => WPN, ARM: () => ARM, TGEAR: () => TGEAR, ITEM: () => ITEM, ORDER: () => ORDER, KEY: () => KEY, KICO: () => KICO, ENC: () => ENC, BOOST: () => BOOST, TPOW: () => TPOW, MOVES: () => MOVES, TRK: () => TRK, HABIT: () => HABIT, TWIST: () => TWIST, SP: () => SP, VW: () => VW, HWP: () => HWP, alive: () => alive })) Object.defineProperty(window, k, { get, configurable: true });";
 const gameWithHook = () => {
   const html = readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const end = html.lastIndexOf('}\n</script>');
@@ -95,6 +95,19 @@ const fightOn = async page => {
   }).toPass({ timeout: 25_000, intervals: [50] });
 };
 
-const state = (page, f) => page.evaluate(f);
+const state = (page, f, arg) => page.evaluate(f, arg);
 
-module.exports = { test, step, expect, title, startRun, goTo, command, fightOn, state };
+// Starts a street fight against the crooks we name, with nothing left to chance. They are sturdy and hit softly.
+const fightWith = (page, crooks, plan = 'hit') => page.evaluate(([crooks, plan]) => {
+  if (DLG) DLG.skip();
+  document.getElementById('ov').hidden = true;
+  G.tom.big = 0; // back to normal size if the last fight used Beast Mode
+  startBattle('fight');
+  B.twist = null;
+  B.en = crooks.map((s, i) => Object.assign(mkEnemy(MON.find(e => e.s === s), i, 0), { hp: 300, mhp: 300, a: 2, d: 0 }));
+  startInput();
+  for (const e of B.en) e.next = plan;
+  renderBattleUI();
+}, [crooks, plan]);
+
+module.exports = { test, step, expect, title, startRun, goTo, command, fightOn, state, fightWith };
