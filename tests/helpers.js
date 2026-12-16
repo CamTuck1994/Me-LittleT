@@ -10,7 +10,7 @@ const { readFileSync } = require('fs');
 const path = require('path');
 const visual = require('./visual');
 
-const HOOK = "for (const [k, get] of Object.entries({ G: () => G, B: () => B, mode: () => mode, DLG: () => DLG, STORY: () => STORY, RIV: () => RIV, need: () => need, MON: () => MON, WPN: () => WPN, ARM: () => ARM, TGEAR: () => TGEAR, ITEM: () => ITEM, ORDER: () => ORDER, KEY: () => KEY, KICO: () => KICO, ENC: () => ENC, BOOST: () => BOOST, TPOW: () => TPOW, MOVES: () => MOVES, TRK: () => TRK, HABIT: () => HABIT, TWIST: () => TWIST, SP: () => SP, VW: () => VW, HWP: () => HWP, alive: () => alive })) Object.defineProperty(window, k, { get, configurable: true });";
+const HOOK = "for (const [k, get] of Object.entries({ G: () => G, B: () => B, mode: () => mode, DLG: () => DLG, STORY: () => STORY, RIV: () => RIV, need: () => need, MON: () => MON, WPN: () => WPN, ARM: () => ARM, TGEAR: () => TGEAR, ITEM: () => ITEM, ORDER: () => ORDER, KEY: () => KEY, KICO: () => KICO, ENC: () => ENC, BOOST: () => BOOST, TPOW: () => TPOW, MOVES: () => MOVES, TRK: () => TRK, HABIT: () => HABIT, TWIST: () => TWIST, SP: () => SP, VW: () => VW, HWP: () => HWP, alive: () => alive, SPECIAL_NOTE: () => SPECIAL_NOTE, critCh: () => critCh, VEC: () => VEC })) Object.defineProperty(window, k, { get, configurable: true });";
 const gameWithHook = () => {
   const html = readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const end = html.lastIndexOf('}\n</script>');

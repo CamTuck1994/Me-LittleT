@@ -105,3 +105,15 @@ test('a busy fight, the moves, the stash, the gym and the shop are readable', as
     await expect(page.locator('#ov h2'), 'the shop\'s name should be fully on screen').toBeInViewport({ ratio: 1 });
   });
 });
+
+test('the character screen is readable for Cam and Thomas', async ({ page }) => {
+  await step(page, 'Start a new run with every item, outfit, power and key item', async () => {
+    await startRun(page); await packed(page);
+    await state(page, () => { G.cam.arm = ARM.find(a => a.p === 'knight'); wearTom(TGEAR.find(g => g.p === 'jumper')); equip(); ui(); });
+  });
+  for (const [id, name] of [['cam', 'Cam'], ['tom', 'Thomas']]) await each(page, `Look at ${name}'s character screen`, async () => {
+    await page.evaluate(id => openChar(id), id);
+    await expect(page.locator('#csH')).toHaveText(name);
+    await expect(page.locator('.csx'), 'the close button should be on screen').toBeInViewport({ ratio: 1 });
+  });
+});

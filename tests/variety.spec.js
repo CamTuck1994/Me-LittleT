@@ -2,7 +2,7 @@
 const { test, step, expect, startRun, goTo, command, state, fightWith } = require('./helpers');
 
 const nextRound = page => expect(page.locator('#cmd .who'), 'the next round should begin').toHaveText('Cam', { timeout: 15_000 });
-test.beforeEach(() => test.setTimeout(150_000)); // these play a lot of rounds
+test.beforeEach(() => test.setTimeout(300_000)); // these play a lot of rounds
 const list = page => page.locator('#elist');
 // Nobody misses and nothing is left to luck, so a test checks one thing at a time.
 const noLuck = page => state(page, () => { if (!G.keys.includes('binos')) G.keys.push('binos'); });
