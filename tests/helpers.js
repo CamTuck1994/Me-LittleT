@@ -52,7 +52,7 @@ const startRun = async page => {
   await title(page);
   await page.locator('#go').click();
   await page.locator('#dlg .skip').click();
-  await expect(page.locator('#mapui')).toBeVisible();
+  await expect(page.locator('#mapui'), 'the route map should appear').toBeVisible();
 };
 
 // Makes the next stop on the map the kind we want to test, then goes there.
