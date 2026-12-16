@@ -75,11 +75,13 @@ test('thieves take Tings and items, and knocking them out gets them back', async
   await step(page, 'Defend until the fox gets some. Check the Tings go down', () => untilTrue(page, () => state(page, () => { B.en[0].next = 'steal'; }), () => G.gold < 100, 'the fox should have taken some Tings'));
   await step(page, 'Now it goes for the pack. Check an item is taken', () => untilTrue(page, () => state(page, () => { B.en[0].next = 'swipe'; }), () => !!B.en[0].item, 'the fox should have taken an item'));
   await step(page, 'Knock the fox out. Check all 100 Tings and the item come back', async () => {
-    await state(page, () => { B.en[0].hp = 1; });
+    const { left, stolen } = await state(page, () => { B.en[0].hp = 1; B.en[0].next = 'hit'; B.en[0].a = 0; return { left: G.gold, stolen: B.en[0].loot }; });
     await command(page, 'Attack').click();
     await command(page, 'Bite').click();
     await expect(page.locator('#ov h2')).toHaveText('Fight won');
-    expect(await state(page, () => G.gold), 'Tings after winning').toBeGreaterThanOrEqual(100);
+    const won = +(await page.locator('#ov p').innerText()).match(/\+(\d+) Tings/)[1];
+    expect(left + stolen, 'what was left plus what was stolen').toBe(100);
+    expect(await state(page, () => G.gold), `Tings after winning ${won} more`).toBe(100 + won);
     expect(await state(page, () => ['potion', 'potion', 'treat'].every((k, i, l) => G.cam.inv.filter(x => x === k).length >= l.filter(x => x === k).length)), 'the stolen item should be back in the pack').toBe(true);
   });
 });

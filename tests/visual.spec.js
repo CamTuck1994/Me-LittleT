@@ -71,7 +71,7 @@ test('a packed wardrobe and every key item are readable', async ({ page }) => {
   await step(page, 'Start a new run with every weapon, outfit, item and key item', async () => { await startRun(page); await packed(page); });
   await each(page, 'Look at the wardrobe, the pack and the key items', async () => {
     await expect(page.locator('#fit')).toContainText('Party hat');
-    expect(await state(page, () => ['fit', 'inv', 'kit'].flatMap(id => { const r = [...document.getElementById(id).children].map(e => e.getBoundingClientRect()); return r.slice(1).filter((b, i) => b.top < r[i].bottom - 1); }).length), 'rows squashed on top of each other').toBe(0);
+    expect(await state(page, () => [...document.querySelectorAll('#fit > *, #inv > *, #kit > *')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.innerText)), 'rows too short for their words').toEqual([]);
   });
 });
 
