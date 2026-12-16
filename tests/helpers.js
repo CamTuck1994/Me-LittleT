@@ -42,6 +42,16 @@ const test = base.test.extend({
   },
 });
 
+// One step of a test case, in plain English. It appears in the report with a picture of the
+// screen at the end of the step, whether the step passed or failed.
+const step = (page, words, action) => test.step(words, async () => {
+  const info = test.info(), n = info.stepCount = (info.stepCount || 0) + 1;
+  try { await action(); } finally {
+    const picture = await page.screenshot({ type: 'jpeg', quality: 60, scale: 'css', fullPage: true, animations: 'disabled', timeout: 5000 }).catch(() => null);
+    if (picture) await info.attach('Step ' + n, { body: picture, contentType: 'image/jpeg' });
+  }
+});
+
 const title = async page => {
   await page.goto('/');
   await expect(page.locator('#ov h2')).toHaveText('Me and Little T');
@@ -76,4 +86,4 @@ const fightOn = async page => {
 
 const state = (page, f) => page.evaluate(f);
 
-module.exports = { test, expect, title, startRun, goTo, command, fightOn, state };
+module.exports = { test, step, expect, title, startRun, goTo, command, fightOn, state };
