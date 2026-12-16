@@ -86,7 +86,9 @@ npx playwright install chromium
 npm test
 ```
 
-**Reading the results:** click the Tests badge at the top of this page, then the newest run. The report is on that page: what passed, what failed and why, for desktop and phone. Failed tests also have screenshots in the **playwright-report** download.
+**Reading the results:** sign in to GitHub, click the Tests badge at the top of this page, then the newest run. The short report is on that page. **Open the report with pictures** shows every test step by step, with a picture of each step for desktop and phone, whether it passed or failed. It is kept for 30 days. To make one on your own computer, run `npm test`, then `npm run report`, and open `test-report.html`.
+
+**Adding a test:** write each step as `step(page, 'what you do and what should happen', ...)`. The words and picture appear in the report automatically.
 
 `npm run watch` opens a window where you can run tests and see each step. The tests use fixed random numbers and fast animations, so a fight plays out the same way each time. They don't change the game file.
 
