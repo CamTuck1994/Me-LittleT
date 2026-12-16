@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  issues: write   # lets a failed run on main raise its defects as issues
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+
+      # The report with pictures. It is one file, uploaded without a zip so it opens in the browser.
+      - name: Make the report with pictures
+        if: ${{ !cancelled() }}
+        run: node scripts/picture-report.js
+      - name: Save the report with pictures
+        id: pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: test-report.html
+          archive: false
+          retention-days: 30
+      - name: Write the short report
+        if: ${{ !cancelled() }}
+        env:
+          REPORT_URL: ${{ steps.pictures.outputs.artifact-url }}
+        run: node scripts/report.js
+
+      - name: Raise defects as issues
+        if: ${{ failure() && github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+        env:
+          REPORT_URL: ${{ steps.pictures.outputs.artifact-url }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/raise-issues.js
+
+      # Playwright's own report, with a replay of any failure, for developers.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
