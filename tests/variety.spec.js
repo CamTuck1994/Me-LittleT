@@ -373,8 +373,9 @@ test('the shop sells weapons, armour and outfits for Thomas', async ({ page }) =
 test('new stops: the stash gives a choice of prizes, and the gym trains you', async ({ page }) => {
   await step(page, 'Start a new run and win the fight at a crooks\' stash', async () => {
     await startRun(page);
+    await noLuck(page);
     await goTo(page, 'stash');
-    await state(page, () => { B.twist = null; B.en = [Object.assign(mkEnemy(MON.find(e => e.s === 'gob'), 0, 0), { hp: 1 })]; startInput(); });
+    await state(page, () => { B.twist = null; B.en = [Object.assign(mkEnemy(MON.find(e => e.s === 'gob'), 0, 0), { hp: 1, tr: [] })]; startInput(); });
     await command(page, 'Attack').click();
     await command(page, 'Bite').click();
     await expect(page.locator('#ov h2')).toHaveText('Fight won');
@@ -391,6 +392,7 @@ test('new stops: the stash gives a choice of prizes, and the gym trains you', as
   });
   await step(page, 'Go to the gym and lift weights. Check Cam\'s attack goes up by 2', async () => {
     const before = await state(page, () => G.cam.a);
+    await state(page, () => { newDistrict(); showMap(); }); // nothing can happen on the way to a district's first stop
     await goTo(page, 'gym');
     await page.locator('.boons button', { hasText: 'Lift weights' }).click();
     await expect(page.locator('#ov p')).toContainText('+2 attack');
