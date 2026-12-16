@@ -134,6 +134,8 @@ kbd{font:600 12px ui-monospace,monospace;background:var(--panel);border:1px soli
 .csi{display:flex;gap:.6em;align-items:center;padding:.35em .6em;border:1px solid #2a3350;border-radius:8px;margin:0 0 5px;background:#141a2c}.csi b{font-size:13.5px}.csi em{display:block;font-style:normal;font-size:12px;color:#9aa4b8}
 .cspk{margin:0;font-size:13px;color:var(--ink)}.csb .empty{color:#7a8296;font-size:13px;margin:0}
 @media (max-width:760px){.cs{position:fixed;padding:8px}.csg{grid-template-columns:1fr}.csp canvas,.csp canvas.low{max-height:150px}}
+/* The stage grows so the character screen is not squeezed into it. */
+@media(min-width:761px){.stage:has(>.cs:not([hidden])){aspect-ratio:auto}.stage:has(>.cs:not([hidden]))>#cv{position:absolute;inset:0;object-fit:cover}.stage>.cs:not([hidden]){position:relative;min-height:min(56.25vw,540px)}.stage>.cs .csb{max-height:min(84vh,720px)}}
 </style></head><body>
 <header><h1>Me and <span>Little T</span></h1><p>Cam and Thomas take back Port Ellis, one street fight at a time.</p></header>
 <main class="game">
@@ -1982,7 +1984,7 @@ function openChar(id){if(!G||!started||DLG||!SP.cam0)return;CS={id,back:CS?CS.ba
  const pct=x=>Math.round(x*100)+'%',sp=Math.round((spM(e)-1)*100);
  const stats=cam?
   statRow('Health',`${Math.max(0,c.hp)} / ${c.mhp}`,'Knocked out at 0, and the run ends')+
-  statRow('Attack',c.a,`${c.ba} base + ${c.wpn.b} from the ${c.wpn.n.toLowerCase()}`)+
+  statRow('Attack',c.a,`${c.ba} base + ${c.wpn.b} from the ${c.wpn.n.toLowerCase()}${c.a-c.ba-c.wpn.b?` + ${c.a-c.ba-c.wpn.b} from the sticker album`:''}`)+
   statRow('Defence',c.d,`${c.bd} base + ${c.arm.b} from the ${c.arm.n.toLowerCase()}`)+
   statRow('Speed',c.spd||10,'Higher speed acts sooner in a fight')+
   statRow('Luck',c.lck,`${pct(critCh(c,wopt()))} critical hit chance${c.wpn.sp==='crit'?', with the weapon\'s bonus':''}`,'lk')+

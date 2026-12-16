@@ -56,6 +56,11 @@ test('the character screen shows what is being worn', async ({ page }) => {
     await expect(sheet(page)).toContainText('Frying Pan');
     await expect(sheet(page)).toContainText('6 base + 3 from the frying pan');
   });
+  await step(page, 'Add a sticker album and another key item. Check his attack is explained in full: 6 + 3 + 1 = 10', async () => {
+    await state(page, () => { closeChar(); giveKey('stickers'); giveKey('map'); openChar('cam'); });
+    await expect(sheet(page)).toContainText('6 base + 3 from the frying pan + 1 from the sticker album');
+    expect(await state(page, () => G.cam.a)).toBe(10);
+  });
   await step(page, 'Check Thomas\'s screen shows the jumper', async () => {
     await page.keyboard.press('ArrowRight');
     await expect(sheet(page)).toContainText('Knitted jumper');
