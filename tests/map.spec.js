@@ -23,7 +23,7 @@ test('number keys choose a stop', async ({ page }) => {
   await startRun(page);
   await state(page, () => { G.route.cols[0] = [{ t: 'cafe' }, { t: 'fight' }]; showMap(); });
   await page.keyboard.press('2');
-  await expect(page.locator('#bui')).toBeVisible();
+  await expect(page.locator('#bui'), 'the battle menu should appear').toBeVisible();
 });
 
 test('the late café gives back half of Cam and Thomas\'s health', async ({ page }) => {
@@ -34,7 +34,7 @@ test('the late café gives back half of Cam and Thomas\'s health', async ({ page
   await expect(page.locator('#chpt')).toHaveText('30 / 40');
   await expect(page.locator('#thpt')).toHaveText('19 / 28');
   await page.locator('#go').click();
-  await expect(page.locator('#mapui')).toBeVisible();
+  await expect(page.locator('#mapui'), 'the route map should appear').toBeVisible();
 });
 
 test('a first aid kit heals Cam between fights and is used up', async ({ page }) => {

@@ -27,22 +27,22 @@ test('Esc leaves the shop', async ({ page }) => {
   await startRun(page);
   await openShop(page);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#mapui')).toBeVisible();
+  await expect(page.locator('#mapui'), 'the route map should appear').toBeVisible();
 });
 
 test('beating a district boss earns an upgrade and opens the next district', async ({ page }) => {
   await startRun(page);
   await goTo(page, 'showdown');
-  await expect(page.locator('#dlg')).toBeVisible();
+  await expect(page.locator('#dlg'), 'the story scene should appear').toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#cmd .who')).toHaveText('Cam');
   await state(page, () => { for (const e of B.en) e.hp = 1; });
   await fightOn(page);
-  await expect(page.locator('#dlg')).toBeVisible();      // the boss's last words
+  await expect(page.locator('#dlg'), 'the story scene should appear').toBeVisible();      // the boss's last words
   await page.keyboard.press('Escape');
   await expect(page.locator('#ov h2')).toHaveText('Fight won');
   await page.locator('#go').click();
-  await expect(page.locator('#dlg')).toBeVisible();      // Lauren arrives
+  await expect(page.locator('#dlg'), 'the story scene should appear').toBeVisible();      // Lauren arrives
   await page.keyboard.press('Escape');
   await expect(page.locator('.boons button')).toHaveCount(3);
   await page.locator('.boons button').first().click();
@@ -54,14 +54,14 @@ test('beating the Kingpin wins the game and the best run is remembered', async (
   await startRun(page);
   await state(page, () => { G.depth = G.maxD = 8; newDistrict(); });
   await goTo(page, 'boss');
-  await expect(page.locator('#dlg')).toBeVisible();
+  await expect(page.locator('#dlg'), 'the story scene should appear').toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#cmd .who')).toHaveText('Cam');
   await state(page, () => { G.cam.hp = G.cam.mhp = 900; for (const e of B.en) e.hp = 1; });
   await fightOn(page);
   await expect(page.locator('#ov h2')).toHaveText('Case closed');
   await page.locator('#go').click();
-  await expect(page.locator('#dlg')).toBeVisible();      // the ending
+  await expect(page.locator('#dlg'), 'the story scene should appear').toBeVisible();      // the ending
   await page.keyboard.press('Escape');
   await expect(page.locator('#ov p')).toContainText('The Kingpin is in handcuffs');
   await page.reload();

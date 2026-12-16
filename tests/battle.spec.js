@@ -3,7 +3,7 @@ const { test, expect, startRun, goTo, command, fightOn, state } = require('./hel
 test('winning a street fight gives XP and Tings, then returns to the map', async ({ page }) => {
   await startRun(page);
   await goTo(page, 'fight');
-  await expect(page.locator('#bui')).toBeVisible();
+  await expect(page.locator('#bui'), 'the battle menu should appear').toBeVisible();
   await state(page, () => { for (const e of B.en) e.hp = 1; });
   await fightOn(page);
   await expect(page.locator('#ov h2')).toHaveText('Fight won');
@@ -11,7 +11,7 @@ test('winning a street fight gives XP and Tings, then returns to the map', async
   expect(await state(page, () => G.gold)).toBeGreaterThan(0);
   expect(await state(page, () => G.kills)).toBeGreaterThan(0);
   await page.locator('#go').click();
-  await expect(page.locator('#mapui')).toBeVisible();
+  await expect(page.locator('#mapui'), 'the route map should appear').toBeVisible();
 });
 
 test('Cam chooses first, then Thomas', async ({ page }) => {

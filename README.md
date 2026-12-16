@@ -1,5 +1,7 @@
 # Me and Little T
 
+[![Tests](https://github.com/CamTuck1994/Me-LittleT/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/CamTuck1994/Me-LittleT/actions/workflows/tests.yml?query=branch%3Amain)
+
 A turn-based crime-fighting RPG you play in the browser. Cam and his English bulldog Thomas ("Little T") pick their route through eight rainy city districts, fight crooks in turn-based battles, grow up together along the way, and take down the Kingpin to win.
 
 ## Story
@@ -83,6 +85,8 @@ npm install
 npx playwright install chromium
 npm test
 ```
+
+**Reading the results:** click the Tests badge at the top of this page, then the newest run. The report is on that page: what passed, what failed and why, for desktop and phone. Failed tests also have screenshots in the **playwright-report** download.
 
 `npm run watch` opens a window where you can run tests and see each step. The tests use fixed random numbers and fast animations, so a fight plays out the same way each time. They don't change the game file.
 
