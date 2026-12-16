@@ -1178,7 +1178,7 @@ function loadArt(){return loadRigs().then(()=>Promise.all(Object.entries(ART).ma
   const a=g.getImageData(0,0,W,H).data;let top=0;find:for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>40){top=y;break find}
   const w=document.createElement('canvas');w.width=W;w.height=H;const wg=w.getContext('2d');wg.drawImage(c,0,0);wg.globalCompositeOperation='source-in';wg.fillStyle='#fff';wg.fillRect(0,0,W,H);
   c.white=w;c.kind=kind;c.top=top/H;SP[k]=c;res()};
- img.onerror=()=>{console.error('art failed',k);res()};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})))).then(vecSprites)}
+ img.onerror=()=>{console.error('art failed',k);res()};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})))).then(()=>vecSprites())}
 
 
 // ---------- data ----------
