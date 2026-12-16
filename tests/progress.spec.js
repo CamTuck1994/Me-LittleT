@@ -53,7 +53,7 @@ test('beating a district boss earns an upgrade and opens the next district', asy
   await step(page, 'Skip his speech. Lower every crook to 1 health, then attack until the fight ends', async () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#cmd .who')).toHaveText('Cam');
-    await state(page, () => { for (const e of B.en) e.hp = 1; });
+    await state(page, () => { for (const e of B.en) Object.assign(e, { hp: 1, tr: [], ps: null, next: 'hit' }); });
     await fightOn(page);
     await scene(page);
   });
@@ -86,7 +86,7 @@ test('beating the Kingpin wins the game and the best run is remembered', async (
   await step(page, 'Skip his speech. Lower every crook to 1 health, then attack until the fight ends', async () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#cmd .who')).toHaveText('Cam');
-    await state(page, () => { G.cam.hp = G.cam.mhp = 900; for (const e of B.en) e.hp = 1; });
+    await state(page, () => { G.cam.hp = G.cam.mhp = 900; for (const e of B.en) Object.assign(e, { hp: 1, tr: [], ps: null, next: 'hit' }); });
     await fightOn(page);
     await expect(page.locator('#ov h2')).toHaveText('Case closed');
   });

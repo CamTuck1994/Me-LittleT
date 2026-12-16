@@ -2,7 +2,6 @@
 // Every step checks that nothing is cut off, overlapping or off the screen (see visual.js).
 const { test, step, expect, startRun, goTo, command, state, fightWith } = require('./helpers');
 
-test.beforeEach(() => test.setTimeout(90_000));
 const SIZES = { desktop: [['laptop', 1024, 768], ['tablet', 768, 1024]], phone: [['small phone', 360, 740]] };
 const each = async (page, words, action) => {
   for (const [name, width, height] of SIZES[test.info().project.name]) {

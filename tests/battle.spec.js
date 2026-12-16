@@ -12,7 +12,7 @@ const nextRound = page => expect(page.locator('#cmd .who'), 'the next round shou
 test('winning a street fight gives XP and Tings, then returns to the map', async ({ page }) => {
   await step(page, 'Start a new run and go to a street fight', () => inAFight(page));
   await step(page, 'Lower every crook to 1 health, then attack until the fight ends', async () => {
-    await state(page, () => { for (const e of B.en) e.hp = 1; });
+    await state(page, () => { for (const e of B.en) Object.assign(e, { hp: 1, tr: [], ps: null, next: 'hit' }); });
     await fightOn(page);
   });
   await step(page, 'Check "Fight won" appears, with XP and Tings', async () => {
@@ -142,7 +142,7 @@ test('Toxic Fart poisons the crooks', async ({ page }) => {
 test('when Cam goes down the run ends, and a new run starts fresh', async ({ page }) => {
   await step(page, 'Go to a street fight with 99 Tings, 1 health and very strong crooks', async () => {
     await inAFight(page);
-    await state(page, () => { G.gold = 99; G.cam.hp = 1; for (const e of B.en) { e.a = 500; e.hp = e.mhp = 500; } G.tom.hp = 1; ui(); renderBattleUI(); });
+    await state(page, () => { G.gold = 99; G.cam.hp = 1; for (const e of B.en) Object.assign(e, { a: 500, hp: 500, mhp: 500, tr: [], ps: null, next: 'hit' }); G.tom.hp = 1; ui(); renderBattleUI(); });
   });
   await step(page, 'Fight until Cam goes down. "Cam is down" appears', async () => {
     await fightOn(page);
