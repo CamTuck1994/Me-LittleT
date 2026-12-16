@@ -74,6 +74,18 @@ Pick commands with the mouse or a tap, or with the number keys `1` to `6`. Press
 
 In story scenes, click or press `Enter` or `Space` to move on, and `Esc` to skip the scene.
 
+## Automated tests
+
+Playwright tests in `tests/` run at desktop and phone sizes on every push to `main` and every pull request (`.github/workflows/tests.yml`). They cover loading, the story, the route map, battles, items, Thomas's powers, the shop, district bosses, winning and losing.
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+`npm run watch` opens a window where you can run tests and see each step. The tests use fixed random numbers and fast animations, so a fight plays out the same way each time. They don't change the game file.
+
 ## Credits
 
 All the art is original, drawn in the browser with hand-written vector code. The source is in `src2d/`, and `src2d/build.py` shows how it goes into `index.html`. An earlier 3D version is kept in `archive/index-3d.html` and `src3d/`. See [CREDITS.md](CREDITS.md) for details.
