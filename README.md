@@ -52,7 +52,7 @@ Some street fights also have a twist, such as a power cut, a cheering crowd or w
 
 ## Wardrobe
 
-Weapons, armour for Cam and outfits for Thomas are yours to keep. Find them in shops, stashes, encounters and tough fights, and swap between them on the map. There are 35 weapons, 14 kinds of armour and 8 outfits for Thomas, and most have their own perk.
+Weapons, armour for Cam and outfits for Thomas are yours to keep. Find them in shops, stashes, encounters and tough fights, and swap between them on the map. There are 35 weapons, 14 kinds of armour and 8 outfits for Thomas, and most have their own perk. Whatever they are wearing shows on them, in fights and in their pictures. So do some key items, such as the hi-vis jacket and the spiked collar.
 
 ## Lauren's upgrades
 
