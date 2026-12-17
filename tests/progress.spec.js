@@ -63,6 +63,7 @@ test('beating a district boss earns an upgrade and opens the next district', asy
   });
   await step(page, 'Press Continue. Officer Lauren arrives', async () => {
     await page.locator('#go').click();
+    await page.locator('#cskip').click(); // leave the charm he dropped
     await scene(page);
   });
   await step(page, 'Skip her speech. Check she offers 3 upgrades', async () => {

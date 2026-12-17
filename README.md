@@ -50,9 +50,20 @@ Some have a habit that is always on. Sludges split in two, hedgehogs hurt anyone
 
 Some street fights also have a twist, such as a power cut, a cheering crowd or wobbly scaffolding.
 
+## The necklace and its charms
+
+The necklace has five slots, and there are 34 charms to find. Each one changes the rules, such as "when Cam lands a critical hit, Thomas bites for free" or "poisoned crooks explode when knocked out". The skill is finding charms that set each other off.
+
+- **Order matters.** Charms go off from left to right, and you can move them. A Twin bead makes the charm on its left work twice, and a Mirror bead copies the one on its right.
+- **Chains.** Every charm that goes off adds a link to the chain, and each link makes the team hit 10% harder until the round ends. The notes climb as the chain grows. You can turn the sound off.
+- **Where to get them.** Choose one at the start of every run, then win more from tough crews, rivals and gang bosses, or buy one in the shop. Pay Tings for new choices. Green writing tells you which of your charms a new one works with.
+- **Five is the limit.** Once the necklace is full, a new charm means swapping an old one for Tings.
+
+The end of each run shows your best chain, your biggest hit and how many charms you have discovered.
+
 ## Wardrobe
 
-Weapons, armour for Cam and outfits for Thomas are yours to keep. Find them in shops, stashes, encounters and tough fights, and swap between them on the map. There are 35 weapons, 14 kinds of armour and 8 outfits for Thomas, and most have their own perk.
+Weapons, armour for Cam and outfits for Thomas are yours to keep. Find them in shops, stashes, encounters and tough fights, and swap between them on the map. There are 35 weapons, 14 kinds of armour and 8 outfits for Thomas, and most have their own perk. Whatever they are wearing shows on them, in fights and in their pictures. So do some key items, such as the hi-vis jacket and the spiked collar.
 
 ## Lauren's upgrades
 
@@ -61,6 +72,20 @@ After each district, Officer Lauren offers three upgrades. Pick one. Each upgrad
 - **Weapons** go into the wardrobe. There are lots to find, from the Star Shield and Steel Claws up to the Split-Soul Katana and Cosmic Gauntlet, and each has its own trick, like ricocheting, striking twice or hitting every crook.
 - **Boosts** permanently raise attack, defence or health for both Cam and Thomas.
 - **Perks** change how you fight, such as hitting back when Cam defends, or a bark that hurts.
+
+## Stats and the character screen
+
+Click Cam or Thomas, either on their cards at the side or on the characters themselves, to open their character screen. It shows their picture, every stat and where it comes from, and their gear: Cam's weapon, armour, moves, key items and pack, and Thomas's outfit, powers and the key items that are just for him. Use the tabs or the arrow keys to switch between them, and `Esc` to close.
+
+| Stat | What it does |
+| --- | --- |
+| Attack | Damage dealt. Cam's includes his weapon |
+| Defence | Damage blocked. Cam's includes his armour |
+| Speed | Who acts first in a fight |
+| Luck | Each point adds 1% critical hit chance, on top of a 5% base. Crit weapons add 16% more |
+| Special | Each point makes weapon abilities, Cam's moves and Thomas's powers 4% stronger, and stuns, freezes and bubbles 1% more likely |
+
+Luck and Special grow as Cam levels up. Lauren can offer a Lucky streak (more luck) or a Necklace attunement (more special), and Uncle Dev sometimes stocks a lucky penny or a comic book.
 
 ## Battle commands
 

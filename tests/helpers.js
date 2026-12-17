@@ -10,7 +10,7 @@ const { readFileSync } = require('fs');
 const path = require('path');
 const visual = require('./visual');
 
-const HOOK = "for (const [k, get] of Object.entries({ G: () => G, B: () => B, mode: () => mode, DLG: () => DLG, STORY: () => STORY, RIV: () => RIV, need: () => need, MON: () => MON, WPN: () => WPN, ARM: () => ARM, TGEAR: () => TGEAR, ITEM: () => ITEM, ORDER: () => ORDER, KEY: () => KEY, KICO: () => KICO, ENC: () => ENC, BOOST: () => BOOST, TPOW: () => TPOW, MOVES: () => MOVES, TRK: () => TRK, HABIT: () => HABIT, TWIST: () => TWIST, SP: () => SP, VW: () => VW, HWP: () => HWP, alive: () => alive })) Object.defineProperty(window, k, { get, configurable: true });";
+const HOOK = "for (const [k, get] of Object.entries({ G: () => G, B: () => B, mode: () => mode, DLG: () => DLG, STORY: () => STORY, RIV: () => RIV, need: () => need, MON: () => MON, WPN: () => WPN, ARM: () => ARM, TGEAR: () => TGEAR, ITEM: () => ITEM, ORDER: () => ORDER, KEY: () => KEY, KICO: () => KICO, ENC: () => ENC, BOOST: () => BOOST, TPOW: () => TPOW, MOVES: () => MOVES, TRK: () => TRK, HABIT: () => HABIT, TWIST: () => TWIST, SP: () => SP, VW: () => VW, HWP: () => HWP, alive: () => alive, SPECIAL_NOTE: () => SPECIAL_NOTE, critCh: () => critCh, VEC: () => VEC, CH: () => CH, CHI: () => CHI })) Object.defineProperty(window, k, { get, configurable: true });";
 const gameWithHook = () => {
   const html = readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const end = html.lastIndexOf('}\n</script>');
@@ -73,6 +73,7 @@ const startRun = async page => {
   await title(page);
   await page.locator('#go').click();
   await page.locator('#dlg .skip').click();
+  await page.locator('#cskip').click(); // leave the first charm, so every test starts with an empty necklace
   await expect(page.locator('#mapui'), 'the route map should appear').toBeVisible();
 };
 
@@ -97,6 +98,9 @@ const fightOn = async page => {
 
 const state = (page, f, arg) => page.evaluate(f, arg);
 
+// Puts these charms on the necklace, from left to right.
+const wear = (page, ...ids) => page.evaluate(ids => { G.charms = ids; ui(); }, ids);
+
 // Starts a street fight against the crooks we name, with nothing left to chance. They are sturdy and hit softly.
 const fightWith = (page, crooks, plan = 'hit') => page.evaluate(([crooks, plan]) => {
   if (DLG) DLG.skip();
@@ -110,4 +114,4 @@ const fightWith = (page, crooks, plan = 'hit') => page.evaluate(([crooks, plan])
   renderBattleUI();
 }, [crooks, plan]);
 
-module.exports = { test, step, expect, title, startRun, goTo, command, fightOn, state, fightWith };
+module.exports = { test, step, expect, title, startRun, goTo, command, fightOn, state, fightWith, wear };

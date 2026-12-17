@@ -20,7 +20,7 @@ module.exports = defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },
-    // variety.spec.js checks the rules of the game, which are the same on a phone. visual.spec.js checks the same screens at phone sizes.
-    { name: 'phone', testIgnore: /variety/, use: { ...devices['Pixel 7'] } },
+    // These check the rules of the game, which are the same on a phone. visual.spec.js checks the same screens at phone sizes.
+    { name: 'phone', testIgnore: /variety|stats|outfits|charms/, use: { ...devices['Pixel 7'] } },
   ],
 });
