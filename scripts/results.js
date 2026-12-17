@@ -10,6 +10,7 @@ const AREAS = {
   'stats.spec.js': 'Stats and the character screen',
   'outfits.spec.js': 'Outfits you can see',
   'charms.spec.js': 'Necklace charms and chains',
+  'looks.spec.js': 'Graphics looks',
   'visual.spec.js': 'How it looks at every size',
 };
 const plain = s => (s || '').replace(/\u001b\[[0-9;]*m/g, '');

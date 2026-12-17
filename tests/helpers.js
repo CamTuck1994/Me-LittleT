@@ -34,6 +34,8 @@ const test = base.test.extend({
     // The game's real fonts, from node_modules, so tests see what players see without using the network.
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ contentType: 'text/css', body: FONTS }));
     await page.route(url => url.pathname === '/', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: gameWithHook() }));
+    // The test computers have no graphics card, so the rule tests use the original look. looks.spec.js checks the others.
+    await page.addInitScript(() => { try { if (!localStorage.getItem('littlet-look')) localStorage.setItem('littlet-look', '0'); } catch (e) {} });
     await page.addInitScript(speed => {
       // The same "random" numbers every time, so a test gives the same result on every run.
       let s = 12345;

@@ -208,8 +208,8 @@ test('the end of a run shows the best chain, the biggest hit and charms discover
 test('sound can be turned off, and stays off', async ({ page }) => {
   await step(page, 'Press "Sound on". It changes to "Sound off"', async () => {
     await startRun(page);
-    await page.locator('#neck .snd').click();
-    await expect(page.locator('#neck .snd')).toHaveText('Sound off');
+    await page.locator('#neck [data-a=snd]').click();
+    await expect(page.locator('#neck [data-a=snd]')).toHaveText('Sound off');
     expect(await state(page, () => localStorage.getItem('littlet-sound'))).toBe('off');
   });
 });

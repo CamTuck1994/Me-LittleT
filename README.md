@@ -31,7 +31,7 @@ One life only. If Cam goes down, the run is over.
 
 ## On the way
 
-Each of the eight districts has its own look, from the docks and the park to the market and the subway.
+Each of the eight districts has its own look, from the docks and the park to the market and the subway. Fights use the Cinema look: film-style lighting, rain and wet-street reflections. The button beside the necklace turns it off, and slow computers get a lighter version automatically.
 
 Between stops you'll sometimes run into a random encounter: a short scene with two or three choices, each with its own risk or reward. You can also find key items, which are unique finds with a lasting perk for the rest of the run. You get at most one of each, such as the Lucky tennis ball (Thomas sometimes bites twice), the Hi-vis jacket (more defence and health) or Lauren's spare radio (she softens up every district boss).
 
