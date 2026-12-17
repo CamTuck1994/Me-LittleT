@@ -1,6 +1,6 @@
 // Opens the screens most likely to look wrong, at more sizes than the other tests.
 // Every step checks that nothing is cut off, overlapping or off the screen (see visual.js).
-const { test, step, expect, startRun, goTo, command, state, fightWith } = require('./helpers');
+const { test, step, expect, startRun, goTo, command, state, fightWith, wear } = require('./helpers');
 
 const SIZES = { desktop: [['laptop', 1024, 768], ['tablet', 768, 1024]], phone: [['small phone', 360, 740]] };
 const each = async (page, words, action) => {
@@ -116,4 +116,20 @@ test('the character screen is readable for Cam and Thomas', async ({ page }) => 
     await expect(page.locator('#csH')).toHaveText(name);
     await expect(page.locator('.csx'), 'the close button should be on screen').toBeInViewport({ ratio: 1 });
   });
+});
+
+test('charms, the necklace and a long chain are readable', async ({ page }) => {
+  await step(page, 'Start a new run with a full necklace', async () => { await startRun(page); await wear(page, 'tooth', 'twin', 'fuse', 'hungry', 'mirror2'); });
+  await step(page, 'Press the fourth bead', () => page.locator('#neck .slot').nth(3).click());
+  await each(page, 'Look at the necklace', () => expect(page.locator('.ninfo')).toContainText('Hungry bead'));
+  await step(page, 'Open a choice of charms', () => state(page, () => charmPick(showMap, undefined, undefined, ['over', 'glass', 'wish'])));
+  await each(page, 'Look at the choices', () => expect(page.locator('.cpick .cc')).toHaveCount(3));
+  await step(page, 'Pick one. The necklace is full, so choose what to swap', () => page.locator('.cc').first().click());
+  await each(page, 'Look at the swap screen', () => expect(page.locator('.cfull .cc')).toHaveCount(5));
+  await step(page, 'Keep them all, and start a fight with a chain of 16', async () => {
+    await page.locator('#cskip').click();
+    await fightWith(page, ['orc', 'riot', 'gob']);
+    await state(page, () => { B.chain = 16; B.chainT = performance.now(); });
+  });
+  await each(page, 'Look at the chain', () => expect(page.locator('#bui')).toBeVisible());
 });

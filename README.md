@@ -50,6 +50,17 @@ Some have a habit that is always on. Sludges split in two, hedgehogs hurt anyone
 
 Some street fights also have a twist, such as a power cut, a cheering crowd or wobbly scaffolding.
 
+## The necklace and its charms
+
+The necklace has five slots, and there are 34 charms to find. Each one changes the rules, such as "when Cam lands a critical hit, Thomas bites for free" or "poisoned crooks explode when knocked out". The skill is finding charms that set each other off.
+
+- **Order matters.** Charms go off from left to right, and you can move them. A Twin bead makes the charm on its left work twice, and a Mirror bead copies the one on its right.
+- **Chains.** Every charm that goes off adds a link to the chain, and each link makes the team hit 10% harder until the round ends. The notes climb as the chain grows. You can turn the sound off.
+- **Where to get them.** Choose one at the start of every run, then win more from tough crews, rivals and gang bosses, or buy one in the shop. Pay Tings for new choices. Green writing tells you which of your charms a new one works with.
+- **Five is the limit.** Once the necklace is full, a new charm means swapping an old one for Tings.
+
+The end of each run shows your best chain, your biggest hit and how many charms you have discovered.
+
 ## Wardrobe
 
 Weapons, armour for Cam and outfits for Thomas are yours to keep. Find them in shops, stashes, encounters and tough fights, and swap between them on the map. There are 35 weapons, 14 kinds of armour and 8 outfits for Thomas, and most have their own perk. Whatever they are wearing shows on them, in fights and in their pictures. So do some key items, such as the hi-vis jacket and the spiked collar.
